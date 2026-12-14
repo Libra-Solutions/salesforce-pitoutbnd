@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ConvInitiatorIndividualId__c</fullName>
+    <label>Conversation Initiator Individual Id</label>
+    <length>60</length>
+    <mktDataModelFieldAttributes>
+        <definitionCreationType>Standard</definitionCreationType>
+        <isDynamicLookup>false</isDynamicLookup>
+        <labelOverride>Conversation Initiator Individual Id</labelOverride>
+        <masterLabel>Conversation Initiator Individual Id</masterLabel>
+        <refAttrDeveloperName>ConvInitiatorIndividualId</refAttrDeveloperName>
+        <usageTag>None</usageTag>
+    </mktDataModelFieldAttributes>
+    <required>false</required>
+    <type>Text</type>
+</CustomField>

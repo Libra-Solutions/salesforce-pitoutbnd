@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FieldSrcTrgtRelationship xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <definitionCreationType>System</definitionCreationType>
+    <lookupFieldName>Agentic_Participant_Insight_index__dlm.rel_1797050041406_end__c</lookupFieldName>
+    <masterLabel>Agentic_Participant_Insight_index_SourceRecordId_map_Agentic_Participant_Insight_chunk_RecordId_1797050041406</masterLabel>
+    <owner>DataCloud</owner>
+    <relationshipCardinality>OneToOne</relationshipCardinality>
+    <sourceFieldName>Agentic_Participant_Insight_index__dlm.SourceRecordId__c</sourceFieldName>
+    <targetEntity xsi:nil="true"/>
+    <targetFieldName>Agentic_Participant_Insight_chunk__dlm.RecordId__c</targetFieldName>
+</FieldSrcTrgtRelationship>

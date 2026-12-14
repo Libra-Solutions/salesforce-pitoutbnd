@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ObjectSourceTargetMap xmlns="http://soap.sforce.com/2006/04/metadata">
+    <creationType>Standard</creationType>
+    <fieldSourceTargetMaps>
+        <creationType>System</creationType>
+        <filterApplied>false</filterApplied>
+        <isSourceFormula>false</isSourceFormula>
+        <sourceField>catalog_metadata_centr__dll.ClusterId__c</sourceField>
+        <targetField>catalog_metadata_centr__dlm.ClusterId__c</targetField>
+    </fieldSourceTargetMaps>
+    <fieldSourceTargetMaps>
+        <creationType>System</creationType>
+        <filterApplied>false</filterApplied>
+        <isSourceFormula>false</isSourceFormula>
+        <sourceField>catalog_metadata_centr__dll.VectorEmbedding__c</sourceField>
+        <targetField>catalog_metadata_centr__dlm.VectorEmbedding__c</targetField>
+    </fieldSourceTargetMaps>
+    <masterLabel>catalog_metadata_centr_map_catalog_metadata_centr_1797050314182</masterLabel>
+    <sourceObjectName>catalog_metadata_centr__dll</sourceObjectName>
+    <targetObjectName>catalog_metadata_centr__dlm</targetObjectName>
+</ObjectSourceTargetMap>

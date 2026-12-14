@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <mktDataModelAttributes>
+        <creationType>Standard</creationType>
+        <dataModelTaxonomy>Salesforce_SFDCReferenceModel_0_93</dataModelTaxonomy>
+        <dataSpaceName>default</dataSpaceName>
+        <description>Stores unified catalog metadata entries for various asset types including SObjects, Lightning bundles, and permission sets with hierarchical relationships and versioning support.</description>
+        <isEnabled>true</isEnabled>
+        <isSegmentable>false</isSegmentable>
+        <isSqlDmo>false</isSqlDmo>
+        <isUsedForMetrics>false</isUsedForMetrics>
+        <labelOverride>Metadata Catalog</labelOverride>
+        <masterLabel>Metadata Catalog</masterLabel>
+        <objectCategory>Salesforce_SFDCReferenceModel_0_93.Related</objectCategory>
+        <referenceEntityName>SfdcMetadataCatalog</referenceEntityName>
+    </mktDataModelAttributes>
+</CustomObject>

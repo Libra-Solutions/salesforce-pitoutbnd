@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>rel_1797050041406_end__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <label>Agentic_Participant_Insight_index_So_rel</label>
+    <referenceTo>Agentic_Participant_Insight_chunk__dlm</referenceTo>
+    <relationshipLabel>Agentic_Participant_Insight_index_So_rel</relationshipLabel>
+    <relationshipName>rel_1797050041406_end</relationshipName>
+    <required>false</required>
+    <type>Lookup</type>
+</CustomField>

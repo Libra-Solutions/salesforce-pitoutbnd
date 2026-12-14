@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DataStreamDefinition xmlns="http://soap.sforce.com/2006/04/metadata">
+    <areHeadersIncludedInFile>false</areHeadersIncludedInFile>
+    <bulkIngest>false</bulkIngest>
+    <creationType>Custom</creationType>
+    <dataConnector>AgenticConnector_7301eed4_1920_4ee5_90b2_4a9e6384d9da</dataConnector>
+    <dataConnectorType>StreamingApp</dataConnectorType>
+    <dataExtractMethods>FULL_REFRESH</dataExtractMethods>
+    <dataPlatformDataSetItemName>EVENTS</dataPlatformDataSetItemName>
+    <dataSource>AgenticConnector_AiAgentInterac_FF39A7E7</dataSource>
+    <isLimitedToNewFiles>false</isLimitedToNewFiles>
+    <isMissingFileFailure>false</isMissingFileFailure>
+    <masterLabel>AgenticConnector-AiAgentInteractionStep_FF39A7E7</masterLabel>
+    <mktDataLakeObject>AgenticConnector_AiAgentInterac_FF39A7E7__dll</mktDataLakeObject>
+    <mktDataTranObject>AgenticConnector_AiAgentInterac_FF39A7E7</mktDataTranObject>
+</DataStreamDefinition>

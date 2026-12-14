@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FieldSrcTrgtRelationship xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <definitionCreationType>Standard</definitionCreationType>
+    <lookupFieldName>SfdcMetadataCatalogRelationship_std__dlm.rel_1797050299684_end__c</lookupFieldName>
+    <masterLabel>SfdcMetadataCatalogRelationship_std_SourceId_map_SfdcMetadataCatalog_std_Id_1797050299684</masterLabel>
+    <owner>DataCloud</owner>
+    <relationshipCardinality>ManyToOne</relationshipCardinality>
+    <sourceFieldName>SfdcMetadataCatalogRelationship_std__dlm.SourceId__c</sourceFieldName>
+    <targetEntity xsi:nil="true"/>
+    <targetFieldName>SfdcMetadataCatalog_std__dlm.Id__c</targetFieldName>
+</FieldSrcTrgtRelationship>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <mktDataModelAttributes>
+        <creationType>ADG</creationType>
+        <dataModelTaxonomy>Salesforce_SFDCReferenceModel_0_93</dataModelTaxonomy>
+        <dataSpaceName>default</dataSpaceName>
+        <description>AgenticUser Value</description>
+        <isEnabled>true</isEnabled>
+        <isSegmentable>true</isSegmentable>
+        <isSqlDmo>false</isSqlDmo>
+        <isUsedForMetrics>false</isUsedForMetrics>
+        <labelOverride>AgenticUser Value</labelOverride>
+        <masterLabel>AgenticUser_1797050279535_VALUE</masterLabel>
+        <objectCategory>Salesforce_SFDCReferenceModel_0_93.Profile</objectCategory>
+        <referenceEntityName>AgenticUser_1797050279535_VALUE_ADG</referenceEntityName>
+    </mktDataModelAttributes>
+</CustomObject>

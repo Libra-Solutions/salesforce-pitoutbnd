@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ObjectSourceTargetMap xmlns="http://soap.sforce.com/2006/04/metadata">
+    <creationType>Standard</creationType>
+    <fieldSourceTargetMaps>
+        <creationType>System</creationType>
+        <filterApplied>false</filterApplied>
+        <isSourceFormula>false</isSourceFormula>
+        <sourceField>Agentic_Interaction_Message_centr__dll.ClusterId__c</sourceField>
+        <targetField>Agentic_Interaction_Message_centr__dlm.ClusterId__c</targetField>
+    </fieldSourceTargetMaps>
+    <fieldSourceTargetMaps>
+        <creationType>System</creationType>
+        <filterApplied>false</filterApplied>
+        <isSourceFormula>false</isSourceFormula>
+        <sourceField>Agentic_Interaction_Message_centr__dll.VectorEmbedding__c</sourceField>
+        <targetField>Agentic_Interaction_Message_centr__dlm.VectorEmbedding__c</targetField>
+    </fieldSourceTargetMaps>
+    <masterLabel>Agentic_Interaction_Message_centr_map_Agentic_Interaction_Message_centr_1797050013300</masterLabel>
+    <sourceObjectName>Agentic_Interaction_Message_centr__dll</sourceObjectName>
+    <targetObjectName>Agentic_Interaction_Message_centr__dlm</targetObjectName>
+</ObjectSourceTargetMap>

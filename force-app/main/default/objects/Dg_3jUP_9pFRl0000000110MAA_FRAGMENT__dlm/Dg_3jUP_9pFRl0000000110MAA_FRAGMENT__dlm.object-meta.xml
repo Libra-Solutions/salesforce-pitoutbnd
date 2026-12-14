@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <mktDataModelAttributes>
+        <creationType>ADG</creationType>
+        <dataModelTaxonomy>Salesforce_SFDCReferenceModel_0_93</dataModelTaxonomy>
+        <dataSpaceName>default</dataSpaceName>
+        <description>AgenticConversation AiAgentSessionParticipant Fragment</description>
+        <isEnabled>true</isEnabled>
+        <isSegmentable>false</isSegmentable>
+        <isSqlDmo>false</isSqlDmo>
+        <isUsedForMetrics>false</isUsedForMetrics>
+        <labelOverride>AgenticConversation AiAgentSessionParticipant Fragment</labelOverride>
+        <masterLabel>Dg_3jUP_9pFRl0000000110MAA_FRAGMENT</masterLabel>
+        <objectCategory>Salesforce_SFDCReferenceModel_0_93.Related</objectCategory>
+        <referenceEntityName>Dg_3jUP_9pFRl0000000110MAA_FRAGMENT_ADG</referenceEntityName>
+    </mktDataModelAttributes>
+</CustomObject>

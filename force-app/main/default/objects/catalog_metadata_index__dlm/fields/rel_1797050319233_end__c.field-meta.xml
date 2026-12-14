@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>rel_1797050319233_end__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <label>catalog_metadata_index_SourceRecordI_rel</label>
+    <referenceTo>catalog_metadata_chunk__dlm</referenceTo>
+    <relationshipLabel>catalog_metadata_index_SourceRecordI_rel</relationshipLabel>
+    <relationshipName>rel_1797050319233_end</relationshipName>
+    <required>false</required>
+    <type>Lookup</type>
+</CustomField>
