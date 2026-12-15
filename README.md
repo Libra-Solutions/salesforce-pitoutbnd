@@ -1,6 +1,6 @@
 # Salesforce DX Project
 
-Salesforce DX is a development approach that brings source-driven development, team collaboration, and continuous integration to the Salesforce Platform. Instead of working directly in an org through a web browser, you work with metadata as source files in a local DX project, track changes in version control, and deploy through automated processes.
+PIT Salesforce DX is a development approach that brings source-driven development, team collaboration, and continuous integration to the Salesforce Platform. Instead of working directly in an org through a web browser, you work with metadata as source files in a local DX project, track changes in version control, and deploy through automated processes.
 
 This project template gets you started with the tools and structure you need to build Salesforce applications using source control, scratch orgs, and the Salesforce CLI.
 
@@ -23,6 +23,18 @@ Your DX project follows this structure:
 - **`sfdx-project.json`** - Project manifest that defines package directories, namespace, API version, and other project-level settings
 
 See [Salesforce DX Project Configuration](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_ws_config.htm).
+
+## Salesforce CI and sandbox deployment
+
+Pull requests to `main` run Salesforce Code Analyzer v5 on changed Apex, JavaScript, Visualforce, and Flow files. Critical findings fail the check; the HTML report is available in the workflow artifacts. Same-repository PRs (except Dependabot) also dry-run the metadata delta against the sandbox. Fork PRs and Dependabot do not get sandbox credentials. Deltas with Apex changes run local Apex tests; other deltas do not run Apex tests. Destructive metadata changes, including renames that remove an old metadata member, stop validation and deployment.
+
+Before enabling the rollout:
+
+1. Create a GitHub environment named `salesforce-sandbox` with secrets `SF_INSTANCE_URL`, `SF_CONSUMER_KEY`, and `SF_CONSUMER_SECRET`. Use an HTTPS sandbox My Domain URL (`https://<domain>.sandbox.my.salesforce.com`) and an OAuth client configured for client credentials with a sandbox deployment user. Allow trusted same-repository PR runs and `main` to use the environment; configure approvals if needed.
+2. Protect `main` with PR reviews and the `Salesforce Code Analyzer` check. Require `Validate sandbox delta` where the sandbox job is eligible; GitHub treats skipped jobs as successful, so fork or Dependabot changes need a trusted validation before merge.
+3. Run **Deploy to sandbox** from `main` with `from_sha` set to the full commit SHA already reflected in the target sandbox. Do not select an arbitrary commit: the workflow deploys only the `force-app` changes after that baseline.
+
+After initialization, pushes to `main` deploy the cumulative delta from the `sandbox-deployed` tag. The workflow advances that tag only after Salesforce confirms success or the delta contains no deployable metadata. Keep it writable by GitHub Actions and do not move it manually during normal operation. A failed deployment leaves the tag in place; a manual run from `main` without `from_sha` retries from that baseline. If a reviewed deletion is applied separately, reconcile the tag with the exact repository revision reflected in the sandbox before resuming automation.
 
 ## Get Started
 
