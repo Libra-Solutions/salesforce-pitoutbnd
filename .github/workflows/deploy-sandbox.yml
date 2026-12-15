@@ -1,0 +1,92 @@
+name: Deploy to sandbox
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      from_sha:
+        description: Commit SHA already in the sandbox (required only for the first deployment)
+        type: string
+        required: false
+
+permissions:
+  contents: write # Move the deployment baseline tag after success.
+
+concurrency:
+  group: salesforce-sandbox-deployment
+  cancel-in-progress: false
+
+env:
+  SF_DISABLE_TELEMETRY: "true"
+  SF_DISABLE_AUTOUPDATE: "true"
+  BASELINE_REF: refs/tags/sandbox-deployed
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    environment: salesforce-sandbox
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Resolve deployment baseline
+        id: baseline
+        env:
+          FROM_SHA: ${{ inputs.from_sha }}
+        run: |
+          if baseline=$(git rev-parse --verify --quiet "$BASELINE_REF^{commit}"); then
+            if [[ -n "$FROM_SHA" ]]; then
+              echo "::error::from_sha is only allowed before the first deployment."
+              exit 1
+            fi
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$FROM_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            baseline="$FROM_SHA"
+          else
+            echo "::error::Run this workflow on main with from_sha set to the commit already reflected in the sandbox."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$baseline" HEAD; then
+            echo "::error::The sandbox baseline must be an ancestor of the commit being deployed."
+            exit 1
+          fi
+          echo "sha=$baseline" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+
+      - name: Build and check deployment delta
+        id: delta
+        env:
+          BASE_SHA: ${{ steps.baseline.outputs.sha }}
+        run: bash scripts/ci/sf_delta.sh "$BASE_SHA"
+
+      - name: Deploy the delta to Salesforce
+        if: steps.delta.outputs.manifest != ''
+        env:
+          SF_CONSUMER_KEY: ${{ secrets.SF_CONSUMER_KEY }}
+          SF_CONSUMER_SECRET: ${{ secrets.SF_CONSUMER_SECRET }}
+          SF_INSTANCE_URL: ${{ secrets.SF_INSTANCE_URL }}
+          MANIFEST: ${{ steps.delta.outputs.manifest }}
+          TEST_LEVEL: ${{ steps.delta.outputs.test_level }}
+        run: bash scripts/ci/sf_sandbox.sh deploy
+
+      - name: Record the sandbox baseline
+        if: steps.baseline.outputs.sha != github.sha || steps.baseline.outputs.exists != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASELINE_EXISTS: ${{ steps.baseline.outputs.exists }}
+        run: |
+          if [[ "$BASELINE_EXISTS" == "true" ]]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/git/$BASELINE_REF" \
+              -f sha="$GITHUB_SHA" -F force=false --silent
+          else
+            gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+              -f ref="$BASELINE_REF" -f sha="$GITHUB_SHA" --silent
+          fi
