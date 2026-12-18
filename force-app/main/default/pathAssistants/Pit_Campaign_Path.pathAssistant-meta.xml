@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<PathAssistant xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>true</active>
+    <entityName>Pit_Campaign__c</entityName>
+    <fieldName>Status__c</fieldName>
+    <masterLabel>Pit Campaign Path</masterLabel>
+    <pathAssistantSteps>
+        <fieldNames>Status_Reason__c</fieldNames>
+        <info
+    >&lt;p&gt;Choose the Status Reason: Sent to RAM, Sent to FES or Sent to RAM+FES.&lt;/p&gt;</info>
+        <picklistValueName>Closed-Won</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>Status_Reason__c</fieldNames>
+        <info
+    >&lt;p&gt;Choose the Status Reason: Firm Closed or Do Not Call.&lt;/p&gt;</info>
+        <picklistValueName>Closed-Lost</picklistValueName>
+    </pathAssistantSteps>
+    <recordTypeName>__MASTER__</recordTypeName>
+</PathAssistant>

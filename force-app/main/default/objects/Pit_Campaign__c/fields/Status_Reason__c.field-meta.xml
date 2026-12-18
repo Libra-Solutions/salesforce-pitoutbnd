@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Status_Reason__c</fullName>
+    <description
+  >Why the campaign closed. Depends on Status; required when closed and blank otherwise (validation rule Status_Reason_Required_When_Closed). Values are the spec default, pending business review.</description>
+    <inlineHelpText
+  >Required when Status is Closed-Won or Closed-Lost.</inlineHelpText>
+    <label>Status Reason</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <controllingField>Status__c</controllingField>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Sent to RAM</fullName>
+                <default>false</default>
+                <label>Sent to RAM</label>
+            </value>
+            <value>
+                <fullName>Sent to FES</fullName>
+                <default>false</default>
+                <label>Sent to FES</label>
+            </value>
+            <value>
+                <fullName>Sent to RAM+FES</fullName>
+                <default>false</default>
+                <label>Sent to RAM+FES</label>
+            </value>
+            <value>
+                <fullName>Firm Closed</fullName>
+                <default>false</default>
+                <label>Firm Closed</label>
+            </value>
+            <value>
+                <fullName>Do Not Call</fullName>
+                <default>false</default>
+                <label>Do Not Call</label>
+            </value>
+        </valueSetDefinition>
+        <valueSettings>
+            <controllingFieldValue>Closed-Won</controllingFieldValue>
+            <valueName>Sent to RAM</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Closed-Won</controllingFieldValue>
+            <valueName>Sent to FES</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Closed-Won</controllingFieldValue>
+            <valueName>Sent to RAM+FES</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Closed-Lost</controllingFieldValue>
+            <valueName>Firm Closed</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Closed-Lost</controllingFieldValue>
+            <valueName>Do Not Call</valueName>
+        </valueSettings>
+    </valueSet>
+</CustomField>
