@@ -3,7 +3,7 @@
     <fullName>Status_Reason_Required_When_Closed</fullName>
     <active>true</active>
     <description
-  >Status Reason is required when Status is Closed-Won or Closed-Lost, must match that Status (enforced here because the API doesn't enforce picklist dependencies), and must be blank otherwise. On reopen, the before-save Flow clears Status Reason before this rule runs.</description>
+  >Status Reason is required when Status is closed, must match that Status (the API doesn't enforce picklist dependencies), and must be blank while open. On reopen the before-save Flow clears it first.</description>
     <errorConditionFormula>OR(
   AND(ISPICKVAL(Status__c, &quot;Closed-Won&quot;),
     NOT(OR(ISPICKVAL(Status_Reason__c, &quot;Sent to RAM&quot;), ISPICKVAL(Status_Reason__c, &quot;Sent to FES&quot;), ISPICKVAL(Status_Reason__c, &quot;Sent to RAM+FES&quot;)))),
