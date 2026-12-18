@@ -1,0 +1,448 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description
+    >Status Changed Date = today on create or Status change.</description>
+        <name>Set_Status_Changed_Date</name>
+        <label>Set Status Changed Date</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference
+      >$Record.Status_Changed_Date__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Flow.CurrentDate</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Dec_Research_Completed</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description
+    >Research Completed Date = today, first move to Outreach only.</description>
+        <name>Set_Research_Completed_Date</name>
+        <label>Set Research Completed Date</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference
+      >$Record.Research_Completed_Date__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Flow.CurrentDate</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Dec_Became_Closed</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Closed Date = today when the campaign closes.</description>
+        <name>Set_Closed_Date</name>
+        <label>Set Closed Date</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.Closed_Date__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Flow.CurrentDate</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Dec_Reopened</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description
+    >On reopen, clear Status Reason and Closed Date (runs before validation rules).</description>
+        <name>Clear_Close_Fields</name>
+        <label>Clear Close Fields</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.Status_Reason__c</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.Closed_Date__c</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
+    </assignments>
+    <customErrors>
+        <description>One open Pit Campaign per Account.</description>
+        <name>Err_Duplicate_Open_Campaign</name>
+        <label>Duplicate Open Campaign</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <customErrorMessages>
+            <errorMessage
+      >This Account already has an open Pit Campaign ({!Get_Other_Open_Campaign.Name}). Close it before opening another.</errorMessage>
+            <isFieldError>false</isFieldError>
+        </customErrorMessages>
+    </customErrors>
+    <customErrors>
+        <description>Fault path for the open-campaign lookup.</description>
+        <name>Err_Lookup_Failed</name>
+        <label>Lookup Failed</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <customErrorMessages>
+            <errorMessage
+      >Couldn't check for other open Pit Campaigns on this Account. Try again or contact an admin. Details: {!$Flow.FaultMessage}</errorMessage>
+            <isFieldError>false</isFieldError>
+        </customErrorMessages>
+    </customErrors>
+    <decisions>
+        <description
+    >Check one-open-per-Account when the record has an Account, is open, and is new or its Status or Account changed.</description>
+        <name>Dec_Needs_Duplicate_Check</name>
+        <label>Needs Duplicate Check?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Dec_Status_Changed</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Check_Duplicates</name>
+            <conditionLogic>1 AND 2 AND (3 OR 4 OR 5)</conditionLogic>
+        <conditions>
+            <leftValueReference>$Record.Account__c</leftValueReference>
+            <operator>IsNull</operator>
+            <rightValue>
+                <booleanValue>false</booleanValue>
+            </rightValue>
+        </conditions>
+        <conditions>
+            <leftValueReference>f_IsOpen</leftValueReference>
+            <operator>EqualTo</operator>
+            <rightValue>
+                <booleanValue>true</booleanValue>
+            </rightValue>
+        </conditions>
+        <conditions>
+            <leftValueReference>$Record.Id</leftValueReference>
+            <operator>IsNull</operator>
+            <rightValue>
+                <booleanValue>true</booleanValue>
+            </rightValue>
+        </conditions>
+        <conditions>
+            <leftValueReference>$Record.Status__c</leftValueReference>
+            <operator>IsChanged</operator>
+            <rightValue>
+                <booleanValue>true</booleanValue>
+            </rightValue>
+        </conditions>
+        <conditions>
+            <leftValueReference>$Record.Account__c</leftValueReference>
+            <operator>IsChanged</operator>
+            <rightValue>
+                <booleanValue>true</booleanValue>
+            </rightValue>
+        </conditions>
+            <connector>
+                <targetReference>Get_Other_Open_Campaign</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description
+    >Block the save if another open Pit Campaign exists on this Account.</description>
+        <name>Dec_Open_Campaign_Found</name>
+        <label>Other Open Campaign Found?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Dec_Status_Changed</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Not Found</defaultConnectorLabel>
+        <rules>
+            <name>Open_Campaign_Exists</name>
+            <conditionLogic>and</conditionLogic>
+        <conditions>
+            <leftValueReference>Get_Other_Open_Campaign</leftValueReference>
+            <operator>IsNull</operator>
+            <rightValue>
+                <booleanValue>false</booleanValue>
+            </rightValue>
+        </conditions>
+            <connector>
+                <targetReference>Err_Duplicate_Open_Campaign</targetReference>
+            </connector>
+            <label>Found</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description
+    >Stamp Status Changed Date on create or Status change.</description>
+        <name>Dec_Status_Changed</name>
+        <label>Status New or Changed?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Dec_Research_Completed</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Status_Changed</name>
+            <conditionLogic>or</conditionLogic>
+        <conditions>
+            <leftValueReference>$Record.Id</leftValueReference>
+            <operator>IsNull</operator>
+            <rightValue>
+                <booleanValue>true</booleanValue>
+            </rightValue>
+        </conditions>
+        <conditions>
+            <leftValueReference>$Record.Status__c</leftValueReference>
+            <operator>IsChanged</operator>
+            <rightValue>
+                <booleanValue>true</booleanValue>
+            </rightValue>
+        </conditions>
+            <connector>
+                <targetReference>Set_Status_Changed_Date</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description
+    >Stamp Research Completed Date once; never overwrite.</description>
+        <name>Dec_Research_Completed</name>
+        <label>First Move to Outreach?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Dec_Became_Closed</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>First_Outreach</name>
+            <conditionLogic>and</conditionLogic>
+        <conditions>
+            <leftValueReference>f_SetResearchCompleted</leftValueReference>
+            <operator>EqualTo</operator>
+            <rightValue>
+                <booleanValue>true</booleanValue>
+            </rightValue>
+        </conditions>
+            <connector>
+                <targetReference>Set_Research_Completed_Date</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description
+    >Stamp Closed Date when Status becomes Closed-Won or Closed-Lost.</description>
+        <name>Dec_Became_Closed</name>
+        <label>Became Closed?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Dec_Reopened</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Became_Closed</name>
+            <conditionLogic>1 AND (2 OR 3)</conditionLogic>
+        <conditions>
+            <leftValueReference>f_IsClosed</leftValueReference>
+            <operator>EqualTo</operator>
+            <rightValue>
+                <booleanValue>true</booleanValue>
+            </rightValue>
+        </conditions>
+        <conditions>
+            <leftValueReference>$Record.Id</leftValueReference>
+            <operator>IsNull</operator>
+            <rightValue>
+                <booleanValue>true</booleanValue>
+            </rightValue>
+        </conditions>
+        <conditions>
+            <leftValueReference>$Record.Status__c</leftValueReference>
+            <operator>IsChanged</operator>
+            <rightValue>
+                <booleanValue>true</booleanValue>
+            </rightValue>
+        </conditions>
+            <connector>
+                <targetReference>Set_Closed_Date</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description
+    >Clear close fields when an existing campaign moves from a closed Status to an open one.</description>
+        <name>Dec_Reopened</name>
+        <label>Reopened?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Reopened</name>
+            <conditionLogic>1 AND 2 AND (3 OR 4)</conditionLogic>
+        <conditions>
+            <leftValueReference>$Record.Id</leftValueReference>
+            <operator>IsNull</operator>
+            <rightValue>
+                <booleanValue>false</booleanValue>
+            </rightValue>
+        </conditions>
+        <conditions>
+            <leftValueReference>f_IsOpen</leftValueReference>
+            <operator>EqualTo</operator>
+            <rightValue>
+                <booleanValue>true</booleanValue>
+            </rightValue>
+        </conditions>
+        <conditions>
+            <leftValueReference>$Record__Prior.Status__c</leftValueReference>
+            <operator>EqualTo</operator>
+            <rightValue>
+                <stringValue>Closed-Won</stringValue>
+            </rightValue>
+        </conditions>
+        <conditions>
+            <leftValueReference>$Record__Prior.Status__c</leftValueReference>
+            <operator>EqualTo</operator>
+            <rightValue>
+                <stringValue>Closed-Lost</stringValue>
+            </rightValue>
+        </conditions>
+            <connector>
+                <targetReference>Clear_Close_Fields</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <description
+  >DE-4708. Before-save on Pit Campaign: blocks a second open campaign per Account; sets Status Changed, Research Completed and Closed dates; clears close fields on reopen. Known limit: two open campaigns for one Account inserted in the same batch are not caught (P10 load must de-duplicate).</description>
+    <environments>Default</environments>
+    <formulas>
+        <description
+    >True when Status is Research, Outreach or Nurture.</description>
+        <name>f_IsOpen</name>
+        <dataType>Boolean</dataType>
+        <expression
+    >OR(ISPICKVAL({!$Record.Status__c}, "Research"), ISPICKVAL({!$Record.Status__c}, "Outreach"), ISPICKVAL({!$Record.Status__c}, "Nurture"))</expression>
+    </formulas>
+    <formulas>
+        <description
+    >True when Status is Closed-Won or Closed-Lost.</description>
+        <name>f_IsClosed</name>
+        <dataType>Boolean</dataType>
+        <expression
+    >OR(ISPICKVAL({!$Record.Status__c}, "Closed-Won"), ISPICKVAL({!$Record.Status__c}, "Closed-Lost"))</expression>
+    </formulas>
+    <formulas>
+        <description
+    >True when Status is Outreach and Research Completed Date is still blank.</description>
+        <name>f_SetResearchCompleted</name>
+        <dataType>Boolean</dataType>
+        <expression
+    >ISPICKVAL({!$Record.Status__c}, "Outreach") &amp;&amp; ISBLANK({!$Record.Research_Completed_Date__c})</expression>
+    </formulas>
+    <interviewLabel
+  >PIT - Pit Campaign Before Save {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>PIT - Pit Campaign Before Save</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <description
+    >Find another open Pit Campaign on the same Account (excluding this record).</description>
+        <name>Get_Other_Open_Campaign</name>
+        <label>Get Other Open Campaign</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound
+    >false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Dec_Open_Campaign_Found</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Err_Lookup_Failed</targetReference>
+        </faultConnector>
+        <filterLogic>1 AND 2 AND (3 OR 4 OR 5)</filterLogic>
+        <filters>
+            <field>Account__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Account__c</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Id</field>
+            <operator>NotEqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Research</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Outreach</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Nurture</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Pit_Campaign__c</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Name</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Dec_Needs_Duplicate_Check</targetReference>
+        </connector>
+        <filterFormula
+    >ISNEW() || ISCHANGED({!$Record.Status__c}) || ISCHANGED({!$Record.Account__c})</filterFormula>
+        <object>Pit_Campaign__c</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>

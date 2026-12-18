@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Status__c</fullName>
+    <description
+  >Campaign stage. Drives the Path and the system-set dates (Flow PIT_Pit_Campaign_Before_Save).</description>
+    <inlineHelpText
+  >Where this campaign stands. Closing requires a Status Reason.</inlineHelpText>
+    <label>Status</label>
+    <required>false</required>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Research</fullName>
+                <default>true</default>
+                <label>Research</label>
+            </value>
+            <value>
+                <fullName>Outreach</fullName>
+                <default>false</default>
+                <label>Outreach</label>
+            </value>
+            <value>
+                <fullName>Nurture</fullName>
+                <default>false</default>
+                <label>Nurture</label>
+            </value>
+            <value>
+                <fullName>Closed-Won</fullName>
+                <default>false</default>
+                <label>Closed-Won</label>
+            </value>
+            <value>
+                <fullName>Closed-Lost</fullName>
+                <default>false</default>
+                <label>Closed-Lost</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

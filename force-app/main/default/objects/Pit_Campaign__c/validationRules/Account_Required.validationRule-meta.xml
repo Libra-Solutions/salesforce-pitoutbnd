@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Account_Required</fullName>
+    <active>true</active>
+    <description
+  >Every Pit Campaign needs an Account. Enforced here instead of field-level required so PIT users can have read-only FLS on Account (DE-4708 D6).</description>
+    <errorConditionFormula>ISBLANK(Account__c)</errorConditionFormula>
+    <errorDisplayField>Account__c</errorDisplayField>
+    <errorMessage>A Pit Campaign must have an Account.</errorMessage>
+</ValidationRule>
