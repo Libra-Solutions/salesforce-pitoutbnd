@@ -18,7 +18,8 @@ printf '["sfdx-git-delta"]\n' > "$HOME/.config/sf/unsignedPluginAllowList.json"
 sf plugins install sfdx-git-delta@6.45.1
 
 out=$(mktemp -d "$RUNNER_TEMP/sf-delta.XXXXXX")
-sf sgd source delta --from "$base" --to HEAD --source-dir force-app --output-dir "$out"
+sf sgd source delta --from "$base" --to HEAD --source-dir force-app \
+  --ignore-file .forceignore --output-dir "$out"
 
 manifest="$out/package/package.xml"
 destructive="$out/destructiveChanges/destructiveChanges.xml"
