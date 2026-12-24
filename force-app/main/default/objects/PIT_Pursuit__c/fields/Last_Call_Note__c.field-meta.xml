@@ -2,9 +2,9 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Last_Call_Note__c</fullName>
     <description
-  >Roll-up target: comments from the latest PIT call. Created empty; filled by P3.</description>
+  >Roll-up from PIT Tasks (DE-4784): comments from the most recent completed Task of any Type.</description>
     <inlineHelpText
-  >Notes from the most recent call. Set automatically.</inlineHelpText>
+  >Comments from your most recent completed touch (call, email or task). Set automatically.</inlineHelpText>
     <label>Last Call Note</label>
     <length>32768</length>
     <trackHistory>false</trackHistory>

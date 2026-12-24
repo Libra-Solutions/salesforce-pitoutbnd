@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <description
+  >DE-4784. Before-delete on Task: when a Task related to a custom-object record is deleted, re-count it if it is a PIT Pursuit (the subflow checks), that PIT Pursuit's roll-ups without it. Undelete isn't covered (Flows can't run on undelete).</description>
+    <environments>Default</environments>
+    <interviewLabel
+  >PIT - Task Before Delete Rollup {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>PIT - Task Before Delete Rollup</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Recount_Pursuit</targetReference>
+        </connector>
+        <filterFormula>BEGINS({!$Record.WhatId}, "a")</filterFormula>
+        <object>Task</object>
+        <recordTriggerType>Delete</recordTriggerType>
+        <triggerType>RecordBeforeDelete</triggerType>
+    </start>
+    <status>Active</status>
+    <subflows>
+        <description
+    >Re-count the PIT Pursuit, leaving out the Task being deleted.</description>
+        <name>Recount_Pursuit</name>
+        <label>Recount Pursuit</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <flowName>PIT_Pursuit_Recount</flowName>
+        <inputAssignments>
+            <name>inExcludeTaskId</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>inPursuitId</name>
+            <value>
+                <elementReference>$Record.WhatId</elementReference>
+            </value>
+        </inputAssignments>
+    </subflows>
+</Flow>
