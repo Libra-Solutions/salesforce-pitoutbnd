@@ -2,7 +2,7 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Status_Reason__c</fullName>
     <description
-  >Why the campaign closed. Depends on Status; required when closed and blank otherwise (validation rule Status_Reason_Required_When_Closed). Values are the spec default, pending business review.</description>
+  >Why the pursuit closed. Depends on Status; required when closed and blank otherwise (validation rule Status_Reason_Required_When_Closed). Values are the spec default, pending business review.</description>
     <inlineHelpText
   >Required when Status is Closed-Won or Closed-Lost.</inlineHelpText>
     <label>Status Reason</label>

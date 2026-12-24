@@ -14,5 +14,5 @@
 )</errorConditionFormula>
     <errorDisplayField>Status_Reason__c</errorDisplayField>
     <errorMessage
-  >Choose a Status Reason that matches the closed Status (Closed-Won: Sent to RAM, FES or RAM+FES; Closed-Lost: Firm Closed or Do Not Call). Leave it blank while the campaign is open.</errorMessage>
+  >Choose a Status Reason that matches the closed Status (Closed-Won: Sent to RAM, FES or RAM+FES; Closed-Lost: Firm Closed or Do Not Call). Leave it blank while the pursuit is open.</errorMessage>
 </ValidationRule>

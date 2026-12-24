@@ -6,83 +6,83 @@
     </applicationVisibilities>
     <customPermissions>
         <enabled>true</enabled>
-        <name>PIT_Change_Campaign_Owner</name>
+        <name>PIT_Change_Pursuit_Owner</name>
     </customPermissions>
     <description
-  >PIT admins and data loads: create, edit and delete Pit Campaigns with access to every field (DE-4708 follow-up).</description>
+  >PIT admins and data loads: create, edit and delete PIT Pursuits with access to every field (DE-4708 follow-up).</description>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Pit_Campaign__c.Account__c</field>
+        <field>PIT_Pursuit__c.Account__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Pit_Campaign__c.Analytics_Priority__c</field>
+        <field>PIT_Pursuit__c.Analytics_Priority__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Pit_Campaign__c.Campaign_Date__c</field>
+        <field>PIT_Pursuit__c.Campaign_Date__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Pit_Campaign__c.Campaign_Name__c</field>
+        <field>PIT_Pursuit__c.Campaign_Name__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Pit_Campaign__c.Closed_Date__c</field>
+        <field>PIT_Pursuit__c.Closed_Date__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Pit_Campaign__c.Follow_Up_Date__c</field>
+        <field>PIT_Pursuit__c.Follow_Up_Date__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Pit_Campaign__c.Last_Activity_Date__c</field>
+        <field>PIT_Pursuit__c.Last_Activity_Date__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Pit_Campaign__c.Last_Call_Note__c</field>
+        <field>PIT_Pursuit__c.Last_Call_Note__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Pit_Campaign__c.Notes__c</field>
+        <field>PIT_Pursuit__c.Notes__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Pit_Campaign__c.Pit_Score__c</field>
+        <field>PIT_Pursuit__c.Pit_Score__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Pit_Campaign__c.Research_Completed_Date__c</field>
+        <field>PIT_Pursuit__c.Research_Completed_Date__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Pit_Campaign__c.Status_Changed_Date__c</field>
+        <field>PIT_Pursuit__c.Status_Changed_Date__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Pit_Campaign__c.Status_Reason__c</field>
+        <field>PIT_Pursuit__c.Status_Reason__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Pit_Campaign__c.Status__c</field>
+        <field>PIT_Pursuit__c.Status__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Pit_Campaign__c.Touchpoints__c</field>
+        <field>PIT_Pursuit__c.Touchpoints__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>
@@ -93,11 +93,11 @@
         <allowEdit>true</allowEdit>
         <allowRead>true</allowRead>
         <modifyAllRecords>false</modifyAllRecords>
-        <object>Pit_Campaign__c</object>
+        <object>PIT_Pursuit__c</object>
         <viewAllRecords>false</viewAllRecords>
     </objectPermissions>
     <tabSettings>
-        <tab>Pit_Campaign__c</tab>
+        <tab>PIT_Pursuit__c</tab>
         <visibility>Visible</visibility>
     </tabSettings>
 </PermissionSet>

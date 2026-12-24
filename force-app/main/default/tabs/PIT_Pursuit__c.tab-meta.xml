@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
     <customObject>true</customObject>
-    <description>Pit Campaigns for PIT outbound (DE-4708).</description>
+    <description>PIT Pursuits for PIT outbound (DE-4708).</description>
     <motif>Custom9: Lightning</motif>
 </CustomTab>

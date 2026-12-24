@@ -3,7 +3,7 @@
     <sharingOwnerRules>
         <fullName>PIT_Managers_Edit_All</fullName>
         <accessLevel>Edit</accessLevel>
-        <description>DE-4767: PIT managers can edit every Pit Campaign owned by an internal user.</description>
+        <description>DE-4767: PIT managers can edit every PIT Pursuit owned by an internal user.</description>
         <label>PIT Managers Edit All</label>
         <sharedTo>
             <group>PIT_Managers</group>

@@ -4,7 +4,7 @@
     <compactLayoutAssignment>SYSTEM</compactLayoutAssignment>
     <deploymentStatus>Deployed</deploymentStatus>
     <description
-  >PIT outbound campaign on one law firm (Account). One open campaign per Account; many over time. DE-4708.</description>
+  >PIT outbound pursuit on one law firm (Account). One open pursuit per Account; many over time. DE-4708.</description>
     <enableActivities>true</enableActivities>
     <enableBulkApi>true</enableBulkApi>
     <enableFeeds>false</enableFeeds>
@@ -15,14 +15,14 @@
     <enableSharing>true</enableSharing>
     <enableStreamingApi>true</enableStreamingApi>
     <externalSharingModel>Private</externalSharingModel>
-    <label>Pit Campaign</label>
+    <label>PIT Pursuit</label>
     <nameField>
         <displayFormat>PIT-{00000}</displayFormat>
         <label>PIT #</label>
         <trackHistory>false</trackHistory>
         <type>AutoNumber</type>
     </nameField>
-    <pluralLabel>Pit Campaigns</pluralLabel>
+    <pluralLabel>PIT Pursuits</pluralLabel>
     <searchLayouts>
         <customTabListAdditionalFields
     >Account__c</customTabListAdditionalFields>

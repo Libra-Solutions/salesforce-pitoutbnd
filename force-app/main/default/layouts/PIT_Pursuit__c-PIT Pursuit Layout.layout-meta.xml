@@ -5,7 +5,7 @@
         <customLabel>true</customLabel>
         <detailHeading>true</detailHeading>
         <editHeading>true</editHeading>
-        <label>Campaign</label>
+        <label>Pursuit</label>
         <layoutColumns>
             <layoutItems>
                 <behavior>Readonly</behavior>
