@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <QuickAction xmlns="http://soap.sforce.com/2006/04/metadata">
     <description
-  >PIT: log a completed call or email on this PIT Pursuit (DE-4783).</description>
+  >RETIRED: replaced by PIT_Log_Call (Log a Call type). Not on any layout; kept until it can be deleted.</description>
     <fieldOverrides>
         <field>ActivityDate</field>
         <formula>TODAY()</formula>
@@ -14,7 +14,7 @@
         <field>Status</field>
         <literalValue>Completed</literalValue>
     </fieldOverrides>
-    <label>PIT Log a Call</label>
+    <label>PIT Log a Call (retired)</label>
     <optionsCreateFeedItem>false</optionsCreateFeedItem>
     <quickActionLayout>
         <layoutSectionStyle>TwoColumnsLeftToRight</layoutSectionStyle>
