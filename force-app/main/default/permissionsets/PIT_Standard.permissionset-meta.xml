@@ -118,6 +118,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>PIT_Pursuit__c.Firm_Name__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>PIT_Pursuit__c.Last_Activity_Date__c</field>
         <readable>true</readable>
     </fieldPermissions>

@@ -4,6 +4,24 @@
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <assignments>
         <description
+    >Copy the Account name into Firm Name so global search finds the pursuit by firm (DE-4784 follow-up).</description>
+        <name>Set_Firm_Name</name>
+        <label>Set Firm Name</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.Firm_Name__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Record.Account__r.Name</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Dec_Needs_Duplicate_Check</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description
     >Status Changed Date = today on create or Status change.</description>
         <name>Set_Status_Changed_Date</name>
         <label>Set Status Changed Date</label>
@@ -327,7 +345,7 @@
         </rules>
     </decisions>
     <description
-  >DE-4708. Before-save on PIT Pursuit: blocks a second open pursuit per Account; sets Status Changed, Research Completed and Closed dates; clears close fields on reopen. Known limit: two open pursuits for one Account inserted in the same batch are not caught (P10 load must de-duplicate).</description>
+  >DE-4708. Before-save on PIT Pursuit: blocks a second open pursuit per Account; sets Status Changed, Research Completed and Closed dates; clears close fields on reopen; copies the Account name into Firm Name (for search). Known limit: two open pursuits for one Account inserted in the same batch are not caught (P10 load must de-duplicate).</description>
     <environments>Default</environments>
     <formulas>
         <description
@@ -436,7 +454,7 @@
         <locationX>0</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Dec_Needs_Duplicate_Check</targetReference>
+            <targetReference>Set_Firm_Name</targetReference>
         </connector>
         <filterFormula
     >ISNEW() || ISCHANGED({!$Record.Status__c}) || ISCHANGED({!$Record.Account__c})</filterFormula>
