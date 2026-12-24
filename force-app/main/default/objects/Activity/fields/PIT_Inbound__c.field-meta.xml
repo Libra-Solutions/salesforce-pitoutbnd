@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>PIT_Inbound__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description
+  >PIT: the firm reached out (returned a call, emailed) rather than the rep (DE-4783).</description>
+    <inlineHelpText
+  >Tick if the firm contacted you, not the other way round.</inlineHelpText>
+    <label>Inbound</label>
+    <type>Checkbox</type>
+</CustomField>

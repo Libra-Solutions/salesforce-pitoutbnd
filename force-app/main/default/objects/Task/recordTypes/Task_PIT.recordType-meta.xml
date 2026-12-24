@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Task_PIT</fullName>
+    <active>true</active>
+    <description
+  >PIT: scheduled follow-ups, completed in place. DE-4783.</description>
+    <label>Task - PIT</label>
+    <picklistValues>
+        <picklist>Oasis_Event_Result__c</picklist>
+        <values>
+            <fullName>No Answer</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Left Message</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Gatekeeper</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Spoke with Support Contact</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Spoke with Atty%2FProvider</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Wrong Number%2FBad Contact</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Sent Email</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Requested Future Callback</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Oasis_Type__c</picklist>
+        <values>
+            <fullName>Call</fullName>
+            <default>true</default>
+        </values>
+        <values>
+            <fullName>Email</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Task</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>PIT_Products_Discussed__c</picklist>
+        <values>
+            <fullName>MoveDocs</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Oasis</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Case Management</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Expert Pays</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Referrals</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>PIT_Script__c</picklist>
+        <values>
+            <fullName>Script A</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Script B</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Script C</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Priority</picklist>
+        <values>
+            <fullName>Normal</fullName>
+            <default>true</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Status</picklist>
+        <values>
+            <fullName>Open</fullName>
+            <default>true</default>
+        </values>
+        <values>
+            <fullName>Completed</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+</RecordType>
