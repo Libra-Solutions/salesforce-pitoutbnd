@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description
+  >DE-4767: allows changing the Owner of a Pit Campaign. Granted by PIT Admin only.</description>
+    <isLicensed>false</isLicensed>
+    <label>PIT Change Campaign Owner</label>
+</CustomPermission>

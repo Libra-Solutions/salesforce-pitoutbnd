@@ -4,6 +4,10 @@
         <application>FirmSales</application>
         <visible>true</visible>
     </applicationVisibilities>
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>PIT_Change_Campaign_Owner</name>
+    </customPermissions>
     <description
   >PIT admins and data loads: create, edit and delete Pit Campaigns with access to every field (DE-4708 follow-up).</description>
     <fieldPermissions>

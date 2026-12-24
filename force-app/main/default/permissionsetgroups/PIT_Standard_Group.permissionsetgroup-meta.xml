@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<PermissionSetGroup xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>PIT reps (DE-4767): assign with the PIT Outbound profile. Contains PIT Standard.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>PIT Standard Group</label>
+    <permissionSets>PIT_Standard</permissionSets>
+    <status>Updated</status>
+</PermissionSetGroup>
