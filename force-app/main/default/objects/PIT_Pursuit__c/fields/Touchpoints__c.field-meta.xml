@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Touchpoints__c</fullName>
+    <defaultValue>0</defaultValue>
     <description
-  >Roll-up target: count of completed PIT touches. Created empty; filled by P3.</description>
+  >Roll-up from PIT Tasks (DE-4784): count of completed Tasks. Defaults to 0.</description>
     <externalId>false</externalId>
     <inlineHelpText
   >Number of completed touches. Set automatically.</inlineHelpText>
