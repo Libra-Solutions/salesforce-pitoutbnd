@@ -73,7 +73,235 @@
     <custom>true</custom>
     <description>PIT reps (DE-4767): Firm Sales app only, read-only Accounts and Contacts, no Opportunity or Lead access. Pit Campaign access comes from the PIT Standard Group permission set group.</description>
     <layoutAssignments>
+        <layout>Account-Account Layout</layout>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Account-Account Layout</layout>
+        <recordType>Account.kw__Standard</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Account-Attorney Firm Layout%28Business Development%29</layout>
+        <recordType>Account.Attorney</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Account-C3 Provider Account</layout>
+        <recordType>Account.C3_Provider</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Account-kw__KW Account Caucus</layout>
+        <recordType>Account.kw__KW_Caucus</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Account-kw__KW Account Caucus Former</layout>
+        <recordType>Account.kw__KW_Caucus_Former</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Account-kw__KW Account Committee</layout>
+        <recordType>Account.kw__KW_Account_Committee</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Account-kw__KW Account Committee Former</layout>
+        <recordType>Account.kw__KW_Committee_Former</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Account-kw__KW Account Former</layout>
+        <recordType>Account.kw__KW_Former</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Account-kw__KW Account Member</layout>
+        <recordType>Account.kw__KW_Account_Member</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Account-kw__KW Account Member Former</layout>
+        <recordType>Account.kw__KW_Legislative_Member_Former</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Account-kw__KW Account Officer</layout>
+        <recordType>Account.kw__KW_Account_Officer</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Account-kw__KW Account Officer Former</layout>
+        <recordType>Account.kw__KW_Account_Officer_Former</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Account-kw_sfuoncfu__KW Account State Caucus</layout>
+        <recordType>Account.kw_sfuoncfu__KW_State_Caucus</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Account-kw_sfuoncfu__KW Account State Caucus Former</layout>
+        <recordType>Account.kw_sfuoncfu__KW_State_Caucus_Former</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Account-kw_sfuoncfu__KW Account State Committee</layout>
+        <recordType>Account.kw_sfuoncfu__KW_State_Account_Committee</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Account-kw_sfuoncfu__KW Account State Committee Former</layout>
+        <recordType>Account.kw_sfuoncfu__KW_State_Committee_Former</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Account-kw_sfuoncfu__KW Account State Executive</layout>
+        <recordType>Account.kw_sfuoncfu__KW_State_Executive</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Account-kw_sfuoncfu__KW Account State Executive Former</layout>
+        <recordType>Account.kw_sfuoncfu__KW_State_Executive_Former</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Account-kw_sfuoncfu__KW Account State Member</layout>
+        <recordType>Account.kw_sfuoncfu__KW_State_Member</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Account-kw_sfuoncfu__KW Account State Member Former</layout>
+        <recordType>Account.kw_sfuoncfu__KW_State_Member_Former</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Account-kw_sfuoncfu__KW Account State Officer</layout>
+        <recordType>Account.kw_sfuoncfu__KW_State_Officer</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Account-kw_sfuoncfu__KW Account State Officer Former</layout>
+        <recordType>Account.kw_sfuoncfu__KW_State_Officer_Former</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Account-Provider Account</layout>
+        <recordType>Account.Provider</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Account-Provider Service Location Layout</layout>
+        <recordType>Account.Provider_Service_Location</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Account-Service Account Layout</layout>
+        <recordType>Account.Service_Account</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Contact-Attorney Contact</layout>
+        <recordType>Contact.kw__Standard</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Contact-Attorney Contact</layout>
+        <recordType>Contact.Move_Docs_User</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Contact-Business Development Attorney Contact</layout>
+        <recordType>Contact.Attorney</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Contact-Contact Layout</layout>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Contact-Contact Layout</layout>
+        <recordType>Contact.Provider</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Contact-kw__KW Member Ultimate</layout>
+        <recordType>Contact.kw__KW_Member_Record</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Contact-kw__KW Member Ultimate Former</layout>
+        <recordType>Contact.kw__KW_Member_Former</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Contact-kw__KW Officer Former</layout>
+        <recordType>Contact.kw__KW_Officer_Former</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Contact-kw__KW Officer Ultimate</layout>
+        <recordType>Contact.kw__KW_Officer_Record</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Contact-kw__KW Staffer Ultimate</layout>
+        <recordType>Contact.kw__KW_Staffer_Record</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Contact-kw__KW Staffer Ultimate Former</layout>
+        <recordType>Contact.kw__KW_Staffer_Former</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Contact-kw_sfuoncfu__KW State Executive Elected Ultimate</layout>
+        <recordType>Contact.kw_sfuoncfu__KW_State_Executive_Elected_Record</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Contact-kw_sfuoncfu__KW State Executive Elected Ultimate Former</layout>
+        <recordType>Contact.kw_sfuoncfu__KW_State_Executive_Elected_Former</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Contact-kw_sfuoncfu__KW State Executive Staffer</layout>
+        <recordType>Contact.kw_sfuoncfu__KW_State_Executive_Staffer_Record</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Contact-kw_sfuoncfu__KW State Executive Staffer Former</layout>
+        <recordType>Contact.kw_sfuoncfu__KW_State_Executive_Staffer_Former</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Contact-kw_sfuoncfu__KW State Executive Ultimate</layout>
+        <recordType>Contact.kw_sfuoncfu__KW_State_Executive_Record</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Contact-kw_sfuoncfu__KW State Executive Ultimate Former</layout>
+        <recordType>Contact.kw_sfuoncfu__KW_State_Executive_Former</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Contact-kw_sfuoncfu__KW State Member Ultimate</layout>
+        <recordType>Contact.kw_sfuoncfu__KW_State_Member_Record</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Contact-kw_sfuoncfu__KW State Member Ultimate Former</layout>
+        <recordType>Contact.kw_sfuoncfu__KW_State_Member_Former</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Contact-kw_sfuoncfu__KW State Officer Former</layout>
+        <recordType>Contact.kw_sfuoncfu__KW_State_Officer_Former</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Contact-kw_sfuoncfu__KW State Officer Ultimate</layout>
+        <recordType>Contact.kw_sfuoncfu__KW_State_Officer_Record</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Contact-kw_sfuoncfu__KW State Staffer Ultimate</layout>
+        <recordType>Contact.kw_sfuoncfu__KW_State_Staffer_Record</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Contact-kw_sfuoncfu__KW State Staffer Ultimate Former</layout>
+        <recordType>Contact.kw_sfuoncfu__KW_State_Staffer_Former</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Contact-Provider Contact</layout>
+        <recordType>Contact.C3_Provider</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Event-Event Layout</layout>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Event-Event Layout</layout>
+        <recordType>Event.Event</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Event-Event Layout</layout>
+        <recordType>Event.Event_Provider</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
         <layout>Pit_Campaign__c-Pit Campaign Layout</layout>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Task-Task Layout</layout>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Task-Task Layout</layout>
+        <recordType>Task.Log_Call</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Task-Task Layout</layout>
+        <recordType>Task.Log_Call_Provider</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Task-Task Layout</layout>
+        <recordType>Task.Task</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Task-Task Layout</layout>
+        <recordType>Task.Task_Provider</recordType>
     </layoutAssignments>
     <objectPermissions>
         <allowCreate>false</allowCreate>
