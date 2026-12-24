@@ -158,7 +158,7 @@
             <sortOrder>0</sortOrder>
         </platformActionListItems>
         <platformActionListItems>
-            <actionName>PIT_Pursuit__c.PIT_Log_a_Call</actionName>
+            <actionName>PIT_Pursuit__c.PIT_Log_Call</actionName>
             <actionType>QuickAction</actionType>
             <sortOrder>1</sortOrder>
         </platformActionListItems>
