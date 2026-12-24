@@ -13,6 +13,7 @@ Source for the PIT Outbound sandbox (`https://oasiscrm--pitoutbnd.sandbox.my.sal
 
 ## Commands
 - CI uses `.forceignore` for both delta manifest generation and Salesforce source packaging. Keep org-managed integration settings excluded from both.
+- To deploy without Apex tests while keeping sandbox Deliverability at **System email only**, use **Actions > Deploy to sandbox > Run workflow** on `main` and select **Skip all Apex tests for this sandbox deployment (NoTestRun)**. Leave `from_sha` blank after the first successful deployment. This one-run override does not change Salesforce settings, automatic deploys, or PR validation.
 - Validate (nothing saved): `sf project deploy start --dry-run --source-dir force-app --test-level RunLocalTests --target-org pitoutbnd`
 - Tests: `sf apex run test --test-level RunLocalTests --target-org pitoutbnd --wait 20 --result-format human`
 - Retrieve: `sf project retrieve start --source-dir <path> --target-org pitoutbnd`
