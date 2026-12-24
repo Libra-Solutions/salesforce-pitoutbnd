@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <decisions>
+        <description
+    >Re-count the record the Task is related to now (the subflow stops if it isn&apos;t a PIT Pursuit).</description>
+        <name>Dec_Current_Is_PIT</name>
+        <label>Related To a Custom Object?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Dec_Reparented</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Is_PIT</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>f_CurrentIsPit</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Recount_Current</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description
+    >When Related To changed, also re-count the old record (the subflow stops if it isn't a PIT Pursuit).</description>
+        <name>Dec_Reparented</name>
+        <label>Related To Changed?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Reparented</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record__Prior.WhatId</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.WhatId</leftValueReference>
+                <operator>IsChanged</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Recount_Prior</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <description
+  >DE-4784. After-save on Task: when a Task related to a PIT Pursuit is created or edited, re-count that PIT Pursuit's roll-ups (and the old one when Related To changes). Entry is limited to Tasks related to a custom-object record (Flow can&apos;t read the parent&apos;s type); the Recount subflow does nothing unless the parent is a PIT Pursuit. Tasks on Accounts, Contacts, Opportunities and other standard objects don&apos;t start it unless Related To changes.</description>
+    <environments>Default</environments>
+    <formulas>
+        <description
+    >True when Related To is a custom-object record (Ids starting with a). Flow formulas can&apos;t read the parent&apos;s object type, so the Recount subflow confirms it is a PIT Pursuit; no key prefix is hard-coded.</description>
+        <name>f_CurrentIsPit</name>
+        <dataType>Boolean</dataType>
+        <expression>BEGINS({!$Record.WhatId}, "a")</expression>
+    </formulas>
+    <interviewLabel
+  >PIT - Task After Save Rollup {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>PIT - Task After Save Rollup</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Dec_Current_Is_PIT</targetReference>
+        </connector>
+        <filterFormula
+    >BEGINS({!$Record.WhatId}, "a") || (NOT(ISNEW()) &amp;&amp; ISCHANGED({!$Record.WhatId}))</filterFormula>
+        <object>Task</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <subflows>
+        <description>Re-count the current PIT Pursuit.</description>
+        <name>Recount_Current</name>
+        <label>Recount Current Pursuit</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Dec_Reparented</targetReference>
+        </connector>
+        <flowName>PIT_Pursuit_Recount</flowName>
+        <inputAssignments>
+            <name>inPursuitId</name>
+            <value>
+                <elementReference>$Record.WhatId</elementReference>
+            </value>
+        </inputAssignments>
+    </subflows>
+    <subflows>
+        <description
+    >Re-count the old PIT Pursuit after a Related To change.</description>
+        <name>Recount_Prior</name>
+        <label>Recount Prior Pursuit</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <flowName>PIT_Pursuit_Recount</flowName>
+        <inputAssignments>
+            <name>inPursuitId</name>
+            <value>
+                <elementReference>$Record__Prior.WhatId</elementReference>
+            </value>
+        </inputAssignments>
+    </subflows>
+</Flow>
