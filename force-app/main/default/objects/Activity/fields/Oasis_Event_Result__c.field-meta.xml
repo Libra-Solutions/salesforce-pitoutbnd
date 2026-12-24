@@ -1,8 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Oasis_Event_Result__c</fullName>
-    <defaultValue>&quot;Level 1-Quick in office/lobby/conf boot &quot;</defaultValue>
-    <description>This field is to capture Oasis specific Event Result.</description>
+    <defaultValue
+  >&quot;Level 1-Quick in office/lobby/conf boot &quot;</defaultValue>
+    <description
+  >This field is to capture Oasis specific Event Result.</description>
     <label>Result of Activity</label>
     <required>false</required>
     <type>Picklist</type>
@@ -18,27 +20,33 @@
             <value>
                 <fullName>Level 2-Pitched MoveDocs</fullName>
                 <default>false</default>
-                <label>Level Two-Pitched MoveDocs- A meeting with an atty/para/decision maker</label>
+                <label
+        >Level Two-Pitched MoveDocs- A meeting with an atty/para/decision maker</label>
             </value>
             <value>
                 <fullName>Level 2-Pitched Oasis</fullName>
                 <default>false</default>
-                <label>Level Two-Pitched Oasis- A meeting with an atty/para/decision maker</label>
+                <label
+        >Level Two-Pitched Oasis- A meeting with an atty/para/decision maker</label>
             </value>
             <value>
-                <fullName>Level 2-Pitched MoveDocs with Case Management Integration</fullName>
+                <fullName
+        >Level 2-Pitched MoveDocs with Case Management Integration</fullName>
                 <default>false</default>
-                <label>Level Two-Pitched MoveDocs with Case Management Integration- A meeting with an atty/para/decision maker</label>
+                <label
+        >Level Two-Pitched MoveDocs with Case Management Integration- A meeting with an atty/para/decision maker</label>
             </value>
             <value>
                 <fullName>Level 2-Pitched Expert Pays</fullName>
                 <default>false</default>
-                <label>Level Two-Pitched Expert Pays- A meeting with an atty/para/decision maker</label>
+                <label
+        >Level Two-Pitched Expert Pays- A meeting with an atty/para/decision maker</label>
             </value>
             <value>
                 <fullName>Level 3</fullName>
                 <default>false</default>
-                <label>Level Three- ‘Top Tier’ Meeting (Firm Presentation, Lunch/Dinner Meeting)</label>
+                <label
+        >Level Three- ‘Top Tier’ Meeting (Firm Presentation, Lunch/Dinner Meeting)</label>
             </value>
             <value>
                 <fullName>Level Three - Demo Complete- Int</fullName>
@@ -46,7 +54,8 @@
                 <label>Level Three - Demo Complete- Int</label>
             </value>
             <value>
-                <fullName>Level Three- Demo Completed - Not Interested</fullName>
+                <fullName
+        >Level Three- Demo Completed - Not Interested</fullName>
                 <default>false</default>
                 <label>Level Three - Demo Complete- Not Int</label>
             </value>
@@ -176,7 +185,8 @@
                 <label>MoveDocs Intro Pitched</label>
             </value>
             <value>
-                <fullName>MoveDocs Intro Pitched – Atty Not Interested</fullName>
+                <fullName
+        >MoveDocs Intro Pitched – Atty Not Interested</fullName>
                 <default>false</default>
                 <label>MoveDocs Intro Pitched – Atty Not Interested</label>
             </value>
@@ -217,7 +227,8 @@
                 <fullName>Level 2</fullName>
                 <default>false</default>
                 <isActive>false</isActive>
-                <label>Level 2-A Meeting with an atty/para/decision maker</label>
+                <label
+        >Level 2-A Meeting with an atty/para/decision maker</label>
             </value>
             <value>
                 <fullName>Level Three- Demo Complete</fullName>
@@ -226,16 +237,20 @@
                 <label>Level Three- Demo Complete</label>
             </value>
             <value>
-                <fullName>Level Two-Pitched MoveDocs- A meeting with an atty/para/decision maker - Not Interested</fullName>
+                <fullName
+        >Level Two-Pitched MoveDocs- A meeting with an atty/para/decision maker - Not Interested</fullName>
                 <default>false</default>
                 <isActive>false</isActive>
-                <label>Level Two-Pitched MoveDocs- A meeting with an atty/para/decision maker - Not Interested</label>
+                <label
+        >Level Two-Pitched MoveDocs- A meeting with an atty/para/decision maker - Not Interested</label>
             </value>
             <value>
-                <fullName>Level Two-Pitched Oasis- A meeting with an atty/para/decision maker- Interested</fullName>
+                <fullName
+        >Level Two-Pitched Oasis- A meeting with an atty/para/decision maker- Interested</fullName>
                 <default>false</default>
                 <isActive>false</isActive>
-                <label>Level Two-Pitched Oasis- A meeting with an atty/para/decision maker- Interested</label>
+                <label
+        >Level Two-Pitched Oasis- A meeting with an atty/para/decision maker- Interested</label>
             </value>
             <value>
                 <fullName>Movedocs Demo</fullName>
@@ -260,6 +275,31 @@
                 <default>false</default>
                 <isActive>false</isActive>
                 <label>Summer Gift - Dropped Off</label>
+            </value>
+            <value>
+                <fullName>No Answer</fullName>
+                <default>false</default>
+                <label>No Answer</label>
+            </value>
+            <value>
+                <fullName>Gatekeeper</fullName>
+                <default>false</default>
+                <label>Gatekeeper</label>
+            </value>
+            <value>
+                <fullName>Wrong Number/Bad Contact</fullName>
+                <default>false</default>
+                <label>Wrong Number/Bad Contact</label>
+            </value>
+            <value>
+                <fullName>Sent Email</fullName>
+                <default>false</default>
+                <label>Sent Email</label>
+            </value>
+            <value>
+                <fullName>Requested Future Callback</fullName>
+                <default>false</default>
+                <label>Requested Future Callback</label>
             </value>
         </valueSetDefinition>
     </valueSet>

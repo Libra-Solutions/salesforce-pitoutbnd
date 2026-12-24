@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>PIT_Script__c</fullName>
+    <description
+  >PIT: call script used. Placeholder values until scripts are written (DE-4783).</description>
+    <label>Script</label>
+    <required>false</required>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Script A</fullName>
+                <default>false</default>
+                <label>Script A</label>
+            </value>
+            <value>
+                <fullName>Script B</fullName>
+                <default>false</default>
+                <label>Script B</label>
+            </value>
+            <value>
+                <fullName>Script C</fullName>
+                <default>false</default>
+                <label>Script C</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
