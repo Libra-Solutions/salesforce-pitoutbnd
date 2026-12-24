@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Group xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>PIT managers (DE-4767): Read/Write on all Pit Campaigns through a sharing rule.</description>
+    <doesIncludeBosses>false</doesIncludeBosses>
+    <name>PIT Managers</name>
+</Group>
