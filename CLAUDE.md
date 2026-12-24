@@ -12,6 +12,7 @@ Source for the PIT Outbound sandbox (`https://oasiscrm--pitoutbnd.sandbox.my.sal
 - There is no production alias in this workflow. Never deploy to production.
 
 ## Commands
+- CI uses `.forceignore` for both delta manifest generation and Salesforce source packaging. Keep org-managed integration settings excluded from both.
 - Validate (nothing saved): `sf project deploy start --dry-run --source-dir force-app --test-level RunLocalTests --target-org pitoutbnd`
 - Tests: `sf apex run test --test-level RunLocalTests --target-org pitoutbnd --wait 20 --result-format human`
 - Retrieve: `sf project retrieve start --source-dir <path> --target-org pitoutbnd`
