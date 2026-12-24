@@ -18,7 +18,7 @@
     <label>Pit Campaign</label>
     <nameField>
         <displayFormat>PIT-{00000}</displayFormat>
-        <label>Pit Campaign Name</label>
+        <label>PIT #</label>
         <trackHistory>false</trackHistory>
         <type>AutoNumber</type>
     </nameField>
