@@ -2,9 +2,9 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Pit_Score__c</fullName>
     <description
-  >Rep's read on the firm, 1 (hot) to 5 (deep bottom). Independent of Status. Blank by default.</description>
+  >Rep's read on the firm, 1 (hot) to 5 (frozen). A 5 never closes the pursuit; it sorts last. Independent of Status. Blank by default.</description>
     <inlineHelpText
-  >Your read on this firm: 1 = Hot, 5 = Deep bottom.</inlineHelpText>
+  >Your read on this firm: 1 = Hot, 5 = Frozen. A 5 stays open and sorts last.</inlineHelpText>
     <label>PIT Score</label>
     <required>false</required>
     <trackHistory>true</trackHistory>
@@ -37,7 +37,7 @@
             <value>
                 <fullName>5</fullName>
                 <default>false</default>
-                <label>5 - Deep bottom</label>
+                <label>5 - Frozen</label>
             </value>
         </valueSetDefinition>
     </valueSet>
