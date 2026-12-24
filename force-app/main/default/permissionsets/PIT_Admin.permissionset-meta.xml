@@ -126,6 +126,14 @@
         <object>PIT_Pursuit__c</object>
         <viewAllRecords>false</viewAllRecords>
     </objectPermissions>
+    <recordTypeVisibilities>
+        <recordType>Task.Log_Call_PIT</recordType>
+        <visible>true</visible>
+    </recordTypeVisibilities>
+    <recordTypeVisibilities>
+        <recordType>Task.Task_PIT</recordType>
+        <visible>true</visible>
+    </recordTypeVisibilities>
     <tabSettings>
         <tab>PIT_Pursuit__c</tab>
         <visibility>Visible</visibility>
