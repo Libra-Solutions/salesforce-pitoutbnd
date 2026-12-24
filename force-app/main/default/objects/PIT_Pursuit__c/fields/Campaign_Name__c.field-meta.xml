@@ -4,7 +4,8 @@
     <description
   >Batch label set by the load script (P10), e.g. Jan 2027.</description>
     <externalId>false</externalId>
-    <inlineHelpText>The load batch this campaign came from.</inlineHelpText>
+    <inlineHelpText
+  >The campaign (load batch) this pursuit came from.</inlineHelpText>
     <label>Campaign Name</label>
     <length>80</length>
     <required>false</required>

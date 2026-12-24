@@ -71,7 +71,7 @@
         <visible>false</visible>
     </applicationVisibilities>
     <custom>true</custom>
-    <description>PIT reps (DE-4767): Firm Sales app only, read-only Accounts and Contacts, no Opportunity or Lead access. Pit Campaign access comes from the PIT Standard Group permission set group.</description>
+    <description>PIT reps (DE-4767): Firm Sales app only, read-only Accounts and Contacts, no Opportunity or Lead access. PIT Pursuit access comes from the PIT Standard Group permission set group.</description>
     <layoutAssignments>
         <layout>Account-Account Layout</layout>
     </layoutAssignments>
@@ -282,7 +282,7 @@
         <recordType>Event.Event_Provider</recordType>
     </layoutAssignments>
     <layoutAssignments>
-        <layout>Pit_Campaign__c-Pit Campaign Layout</layout>
+        <layout>PIT_Pursuit__c-PIT Pursuit Layout</layout>
     </layoutAssignments>
     <layoutAssignments>
         <layout>Task-Task Layout</layout>

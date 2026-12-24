@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
-    <fullName>Pit_Score__c</fullName>
+    <fullName>Status__c</fullName>
     <description
-  >Rep's read on the firm, 1 (hot) to 5 (deep bottom). Independent of Status. Blank by default.</description>
+  >Pursuit stage. Drives the Path and the system-set dates (Flow PIT_Pursuit_Before_Save).</description>
     <inlineHelpText
-  >Your read on this firm: 1 = Hot, 5 = Deep bottom.</inlineHelpText>
-    <label>Pit Score</label>
+  >Where this pursuit stands. Closing requires a Status Reason.</inlineHelpText>
+    <label>Status</label>
     <required>false</required>
     <trackHistory>true</trackHistory>
     <trackTrending>false</trackTrending>
@@ -15,29 +15,29 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
-                <fullName>1</fullName>
-                <default>false</default>
-                <label>1 - Hot</label>
+                <fullName>Research</fullName>
+                <default>true</default>
+                <label>Research</label>
             </value>
             <value>
-                <fullName>2</fullName>
+                <fullName>Outreach</fullName>
                 <default>false</default>
-                <label>2 - Warm</label>
+                <label>Outreach</label>
             </value>
             <value>
-                <fullName>3</fullName>
+                <fullName>Nurture</fullName>
                 <default>false</default>
-                <label>3 - Lukewarm</label>
+                <label>Nurture</label>
             </value>
             <value>
-                <fullName>4</fullName>
+                <fullName>Closed-Won</fullName>
                 <default>false</default>
-                <label>4 - Cold</label>
+                <label>Closed-Won</label>
             </value>
             <value>
-                <fullName>5</fullName>
+                <fullName>Closed-Lost</fullName>
                 <default>false</default>
-                <label>5 - Deep bottom</label>
+                <label>Closed-Lost</label>
             </value>
         </valueSetDefinition>
     </valueSet>

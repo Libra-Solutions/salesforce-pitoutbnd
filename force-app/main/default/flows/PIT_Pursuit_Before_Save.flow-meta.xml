@@ -41,7 +41,7 @@
         </connector>
     </assignments>
     <assignments>
-        <description>Closed Date = today when the campaign closes.</description>
+        <description>Closed Date = today when the pursuit closes.</description>
         <name>Set_Closed_Date</name>
         <label>Set Closed Date</label>
         <locationX>0</locationX>
@@ -74,26 +74,26 @@
         </assignmentItems>
     </assignments>
     <customErrors>
-        <description>One open Pit Campaign per Account.</description>
-        <name>Err_Duplicate_Open_Campaign</name>
-        <label>Duplicate Open Campaign</label>
+        <description>One open PIT Pursuit per Account.</description>
+        <name>Err_Duplicate_Open_Pursuit</name>
+        <label>Duplicate Open Pursuit</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <customErrorMessages>
             <errorMessage
-      >This Account already has an open Pit Campaign ({!Get_Other_Open_Campaign.Name}). Close it before opening another.</errorMessage>
+      >This Account already has an open PIT Pursuit ({!Get_Other_Open_Pursuit.Name}). Close it before opening another.</errorMessage>
             <isFieldError>false</isFieldError>
         </customErrorMessages>
     </customErrors>
     <customErrors>
-        <description>Fault path for the open-campaign lookup.</description>
+        <description>Fault path for the open-pursuit lookup.</description>
         <name>Err_Lookup_Failed</name>
         <label>Lookup Failed</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <customErrorMessages>
             <errorMessage
-      >Couldn't check for other open Pit Campaigns on this Account. Try again or contact an admin. Details: {!$Flow.FaultMessage}</errorMessage>
+      >Couldn't check for other open PIT Pursuits on this Account. Try again or contact an admin. Details: {!$Flow.FaultMessage}</errorMessage>
             <isFieldError>false</isFieldError>
         </customErrorMessages>
     </customErrors>
@@ -147,16 +147,16 @@
             </rightValue>
         </conditions>
             <connector>
-                <targetReference>Get_Other_Open_Campaign</targetReference>
+                <targetReference>Get_Other_Open_Pursuit</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
     </decisions>
     <decisions>
         <description
-    >Block the save if another open Pit Campaign exists on this Account.</description>
-        <name>Dec_Open_Campaign_Found</name>
-        <label>Other Open Campaign Found?</label>
+    >Block the save if another open PIT Pursuit exists on this Account.</description>
+        <name>Dec_Open_Pursuit_Found</name>
+        <label>Other Open Pursuit Found?</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <defaultConnector>
@@ -164,17 +164,17 @@
         </defaultConnector>
         <defaultConnectorLabel>Not Found</defaultConnectorLabel>
         <rules>
-            <name>Open_Campaign_Exists</name>
+            <name>Open_Pursuit_Exists</name>
             <conditionLogic>and</conditionLogic>
         <conditions>
-            <leftValueReference>Get_Other_Open_Campaign</leftValueReference>
+            <leftValueReference>Get_Other_Open_Pursuit</leftValueReference>
             <operator>IsNull</operator>
             <rightValue>
                 <booleanValue>false</booleanValue>
             </rightValue>
         </conditions>
             <connector>
-                <targetReference>Err_Duplicate_Open_Campaign</targetReference>
+                <targetReference>Err_Duplicate_Open_Pursuit</targetReference>
             </connector>
             <label>Found</label>
         </rules>
@@ -283,7 +283,7 @@
     </decisions>
     <decisions>
         <description
-    >Clear close fields when an existing campaign moves from a closed Status to an open one.</description>
+    >Clear close fields when an existing pursuit moves from a closed Status to an open one.</description>
         <name>Dec_Reopened</name>
         <label>Reopened?</label>
         <locationX>0</locationX>
@@ -327,7 +327,7 @@
         </rules>
     </decisions>
     <description
-  >DE-4708. Before-save on Pit Campaign: blocks a second open campaign per Account; sets Status Changed, Research Completed and Closed dates; clears close fields on reopen. Known limit: two open campaigns for one Account inserted in the same batch are not caught (P10 load must de-duplicate).</description>
+  >DE-4708. Before-save on PIT Pursuit: blocks a second open pursuit per Account; sets Status Changed, Research Completed and Closed dates; clears close fields on reopen. Known limit: two open pursuits for one Account inserted in the same batch are not caught (P10 load must de-duplicate).</description>
     <environments>Default</environments>
     <formulas>
         <description
@@ -354,8 +354,8 @@
     >ISPICKVAL({!$Record.Status__c}, "Outreach") &amp;&amp; ISBLANK({!$Record.Research_Completed_Date__c})</expression>
     </formulas>
     <interviewLabel
-  >PIT - Pit Campaign Before Save {!$Flow.CurrentDateTime}</interviewLabel>
-    <label>PIT - Pit Campaign Before Save</label>
+  >PIT - PIT Pursuit Before Save {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>PIT - PIT Pursuit Before Save</label>
     <processMetadataValues>
         <name>BuilderType</name>
         <value>
@@ -377,15 +377,15 @@
     <processType>AutoLaunchedFlow</processType>
     <recordLookups>
         <description
-    >Find another open Pit Campaign on the same Account (excluding this record).</description>
-        <name>Get_Other_Open_Campaign</name>
-        <label>Get Other Open Campaign</label>
+    >Find another open PIT Pursuit on the same Account (excluding this record).</description>
+        <name>Get_Other_Open_Pursuit</name>
+        <label>Get Other Open Pursuit</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <assignNullValuesIfNoRecordsFound
     >false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Dec_Open_Campaign_Found</targetReference>
+            <targetReference>Dec_Open_Pursuit_Found</targetReference>
         </connector>
         <faultConnector>
             <targetReference>Err_Lookup_Failed</targetReference>
@@ -427,7 +427,7 @@
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>Pit_Campaign__c</object>
+        <object>PIT_Pursuit__c</object>
         <queriedFields>Id</queriedFields>
         <queriedFields>Name</queriedFields>
         <storeOutputAutomatically>true</storeOutputAutomatically>
@@ -440,7 +440,7 @@
         </connector>
         <filterFormula
     >ISNEW() || ISCHANGED({!$Record.Status__c}) || ISCHANGED({!$Record.Account__c})</filterFormula>
-        <object>Pit_Campaign__c</object>
+        <object>PIT_Pursuit__c</object>
         <recordTriggerType>CreateAndUpdate</recordTriggerType>
         <triggerType>RecordBeforeSave</triggerType>
     </start>

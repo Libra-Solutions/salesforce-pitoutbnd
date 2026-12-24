@@ -3,8 +3,7 @@
     <fullName>Closed_Date__c</fullName>
     <description
   >Set by Flow to today when Status becomes Closed-Won or Closed-Lost; cleared on reopen.</description>
-    <inlineHelpText
-  >Date the campaign closed. Set automatically.</inlineHelpText>
+    <inlineHelpText>Date the pursuit closed. Set automatically.</inlineHelpText>
     <label>Closed Date</label>
     <required>false</required>
     <trackHistory>false</trackHistory>

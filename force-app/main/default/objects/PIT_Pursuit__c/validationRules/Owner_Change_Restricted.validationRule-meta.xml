@@ -3,10 +3,10 @@
     <fullName>Owner_Change_Restricted</fullName>
     <active>true</active>
     <description
-  >DE-4767: only users with the PIT Change Campaign Owner custom permission (PIT Admin) can reassign a Pit Campaign.</description>
+  >DE-4767: only users with the PIT Change Pursuit Owner custom permission (PIT Admin) can reassign a PIT Pursuit.</description>
     <errorConditionFormula>AND(
     ISCHANGED(OwnerId),
-    NOT($Permission.PIT_Change_Campaign_Owner)
+    NOT($Permission.PIT_Change_Pursuit_Owner)
 )</errorConditionFormula>
-    <errorMessage>Only a PIT admin can reassign a Pit Campaign.</errorMessage>
+    <errorMessage>Only a PIT admin can reassign a PIT Pursuit.</errorMessage>
 </ValidationRule>

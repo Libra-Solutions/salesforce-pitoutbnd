@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <PathAssistant xmlns="http://soap.sforce.com/2006/04/metadata">
     <active>true</active>
-    <entityName>Pit_Campaign__c</entityName>
+    <entityName>PIT_Pursuit__c</entityName>
     <fieldName>Status__c</fieldName>
-    <masterLabel>Pit Campaign Path</masterLabel>
+    <masterLabel>PIT Pursuit Path</masterLabel>
     <pathAssistantSteps>
         <fieldNames>Status_Reason__c</fieldNames>
         <info
