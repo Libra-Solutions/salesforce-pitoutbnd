@@ -9,6 +9,10 @@ on:
         description: Commit SHA already in the sandbox (required only for the first deployment)
         type: string
         required: false
+      skip_apex_tests:
+        description: Skip all Apex tests for this sandbox deployment (NoTestRun)
+        type: boolean
+        default: false
 
 permissions:
   contents: write # Move the deployment baseline tag after success.
@@ -74,7 +78,7 @@ jobs:
           SF_CONSUMER_SECRET: ${{ secrets.SF_CONSUMER_SECRET }}
           SF_INSTANCE_URL: ${{ secrets.SF_INSTANCE_URL }}
           MANIFEST: ${{ steps.delta.outputs.manifest }}
-          TEST_LEVEL: ${{ steps.delta.outputs.test_level }}
+          TEST_LEVEL: ${{ github.event_name == 'workflow_dispatch' && inputs.skip_apex_tests && 'NoTestRun' || steps.delta.outputs.test_level }}
         run: bash scripts/ci/sf_sandbox.sh deploy
 
       - name: Record the sandbox baseline
