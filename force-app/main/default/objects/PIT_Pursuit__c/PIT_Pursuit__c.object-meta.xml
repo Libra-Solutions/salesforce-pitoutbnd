@@ -25,6 +25,8 @@
     <pluralLabel>PIT Pursuits</pluralLabel>
     <searchLayouts>
         <customTabListAdditionalFields
+    >Firm_Name__c</customTabListAdditionalFields>
+        <customTabListAdditionalFields
     >Account__c</customTabListAdditionalFields>
         <customTabListAdditionalFields>Status__c</customTabListAdditionalFields>
         <customTabListAdditionalFields
@@ -32,8 +34,12 @@
         <customTabListAdditionalFields
     >Campaign_Name__c</customTabListAdditionalFields>
         <lookupDialogsAdditionalFields
+    >Firm_Name__c</lookupDialogsAdditionalFields>
+        <lookupDialogsAdditionalFields
     >Account__c</lookupDialogsAdditionalFields>
         <lookupDialogsAdditionalFields>Status__c</lookupDialogsAdditionalFields>
+        <searchResultsAdditionalFields
+    >Firm_Name__c</searchResultsAdditionalFields>
         <searchResultsAdditionalFields
     >Account__c</searchResultsAdditionalFields>
         <searchResultsAdditionalFields>Status__c</searchResultsAdditionalFields>

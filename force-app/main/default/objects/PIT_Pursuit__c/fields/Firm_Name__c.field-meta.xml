@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Firm_Name__c</fullName>
+    <description
+  >Copy of the Account name so global search finds the PIT Pursuit by firm name (formula fields aren't searchable). Set by PIT_Pursuit_Before_Save on create, Account change and Status change. Not updated when the Account is renamed.</description>
+    <externalId>false</externalId>
+    <inlineHelpText
+  >The firm's name, copied from the Account so you can search for it. Set automatically.</inlineHelpText>
+    <label>Firm Name</label>
+    <length>255</length>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>
