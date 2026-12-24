@@ -3,7 +3,7 @@
     <apiVersion>68.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <description
-  >DE-4784. Before-delete on Task: when a Task related to a custom-object record is deleted, re-count it if it is a PIT Pursuit (the subflow checks), that PIT Pursuit's roll-ups without it. Undelete isn't covered (Flows can't run on undelete).</description>
+  >DE-4784. Before-delete on Task: when a Task related to a custom-object record is deleted, re-count it if it is a PIT Pursuit (the subflow checks), that PIT Pursuit's roll-ups without it. It also publishes a PIT_Pursuit_Recount__e event so a re-count runs after commit; that keeps multi-Task deletes on one PIT Pursuit correct. Undelete isn&apos;t covered (Flows can&apos;t run on undelete).</description>
     <environments>Default</environments>
     <interviewLabel
   >PIT - Task Before Delete Rollup {!$Flow.CurrentDateTime}</interviewLabel>
@@ -27,6 +27,22 @@
         </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
+    <recordCreates>
+        <description
+    >Publish a recount event. It is delivered after the delete commits, when all deleted Tasks are gone, so deleting many Tasks on one PIT Pursuit at once still ends with the right values.</description>
+        <name>Publish_Recount_Event</name>
+        <label>Publish Recount Event</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <inputAssignments>
+            <field>Pursuit_Id__c</field>
+            <value>
+                <elementReference>$Record.WhatId</elementReference>
+            </value>
+        </inputAssignments>
+        <object>PIT_Pursuit_Recount__e</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
     <start>
         <locationX>0</locationX>
         <locationY>0</locationY>
@@ -41,11 +57,14 @@
     <status>Active</status>
     <subflows>
         <description
-    >Re-count the PIT Pursuit, leaving out the Task being deleted.</description>
+    >Re-count the PIT Pursuit now, leaving out the Task being deleted (exact for a single delete).</description>
         <name>Recount_Pursuit</name>
         <label>Recount Pursuit</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
+        <connector>
+            <targetReference>Publish_Recount_Event</targetReference>
+        </connector>
         <flowName>PIT_Pursuit_Recount</flowName>
         <inputAssignments>
             <name>inExcludeTaskId</name>
