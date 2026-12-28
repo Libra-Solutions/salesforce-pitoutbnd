@@ -18,7 +18,10 @@ printf '["sfdx-git-delta"]\n' > "$HOME/.config/sf/unsignedPluginAllowList.json"
 sf plugins install sfdx-git-delta@6.45.1
 
 out=$(mktemp -d "$RUNNER_TEMP/sf-delta.XXXXXX")
-sf sgd source delta --from "$base" --to HEAD --source-dir force-app --output-dir "$out"
+# Apply .forceignore so the manifest matches what the deploy zip contains. Without it, ignored files
+# (for example IntegrationSettings.* custom metadata) are named in package.xml but missing from the
+# zip, and Salesforce rejects the whole deployment.
+sf sgd source delta --from "$base" --to HEAD --source-dir force-app --output-dir "$out" --ignore-file .forceignore
 
 manifest="$out/package/package.xml"
 destructive="$out/destructiveChanges/destructiveChanges.xml"
