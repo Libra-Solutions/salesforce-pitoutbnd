@@ -1,12 +1,22 @@
 global with sharing class XVA_ScheduledBirthdateTask implements Schedulable {
+    // Instance state is serialized with the scheduled job, so a test-supplied run date survives System.schedule.
     @TestVisible
-    private static Date todayOverride;
+    private Date runDateOverride;
+
+    global XVA_ScheduledBirthdateTask() {
+    }
+
+    @TestVisible
+    private XVA_ScheduledBirthdateTask(Date runDateOverride) {
+        this.runDateOverride = runDateOverride;
+    }
 
     global void execute(SchedulableContext sc) {
-        Date runDate = todayOverride != null ? todayOverride : Date.today();
+        Date runDate = runDateOverride != null ? runDateOverride : Date.today();
         // Reminders fire one month ahead, so only dates in the following month (December -> January) can match.
         Integer targetMonth = runDate.month() == 12 ? 1 : runDate.month() + 1;
         Integer minDay = runDate.day();
+        Integer maxDay = maxQueryDay(runDate);
 
         List<Contact> contactsB = [
             SELECT Id, Birthdate, OwnerId
@@ -14,6 +24,7 @@ global with sharing class XVA_ScheduledBirthdateTask implements Schedulable {
             WHERE Birthdate != null
             AND CALENDAR_MONTH(Birthdate) = :targetMonth
             AND DAY_IN_MONTH(Birthdate) >= :minDay
+            AND DAY_IN_MONTH(Birthdate) <= :maxDay
         ];
         List<Contact> contactsA = [
             SELECT Id, AnniversaryofaFirm__c, OwnerId
@@ -21,6 +32,7 @@ global with sharing class XVA_ScheduledBirthdateTask implements Schedulable {
             WHERE AnniversaryofaFirm__c != null
             AND CALENDAR_MONTH(AnniversaryofaFirm__c) = :targetMonth
             AND DAY_IN_MONTH(AnniversaryofaFirm__c) >= :minDay
+            AND DAY_IN_MONTH(AnniversaryofaFirm__c) <= :maxDay
         ];
 
         List<Task> tasksToInsert = new List<Task>();
@@ -40,6 +52,23 @@ global with sharing class XVA_ScheduledBirthdateTask implements Schedulable {
         if (!tasksToInsert.isEmpty()) {
             insert tasksToInsert;
         }
+    }
+
+    /**
+     * Highest day of the following month that can produce a reminder on runDate.
+     * Normally only the same day matches. When runDate is the clamp point (the last day that exists in both
+     * this month and next month), later days clamp onto it too: Mar 29-31 -> Feb 28, May 31 -> Apr 30,
+     * and Feb 29 -> Jan 28 in non-leap years.
+     */
+    @TestVisible
+    private static Integer maxQueryDay(Date runDate) {
+        Integer targetYear = runDate.month() == 12 ? runDate.year() + 1 : runDate.year();
+        Integer targetMonth = runDate.month() == 12 ? 1 : runDate.month() + 1;
+        Integer clampDay = Math.min(
+            Date.daysInMonth(runDate.year(), runDate.month()),
+            Date.daysInMonth(targetYear, targetMonth)
+        );
+        return runDate.day() == clampDay ? 31 : runDate.day();
     }
 
     /**

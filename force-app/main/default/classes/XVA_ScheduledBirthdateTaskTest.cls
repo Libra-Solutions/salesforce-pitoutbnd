@@ -14,9 +14,8 @@ private class XVA_ScheduledBirthdateTaskTest {
     }
 
     private static Map<String, Set<String>> runOn(Date runDate) {
-        XVA_ScheduledBirthdateTask.todayOverride = runDate;
         Test.startTest();
-        new XVA_ScheduledBirthdateTask().execute(null);
+        new XVA_ScheduledBirthdateTask(runDate).execute(null);
         Test.stopTest();
 
         Map<String, Set<String>> subjectsByLastName = new Map<String, Set<String>>();
@@ -114,14 +113,46 @@ private class XVA_ScheduledBirthdateTaskTest {
     }
 
     @isTest
+    static void decemberFirstMatchesOnlyJanuaryFirst() {
+        insert new List<Contact>{
+            newContact('Jan1', Date.newInstance(1980, 1, 1), Date.newInstance(2015, 1, 1)),
+            newContact('Jan2', Date.newInstance(1980, 1, 2), Date.newInstance(2015, 1, 2)),
+            newContact('Jan31', Date.newInstance(1980, 1, 31), Date.newInstance(2015, 1, 31))
+        };
+
+        Map<String, Set<String>> result = runOn(Date.newInstance(2026, 12, 1));
+
+        System.assertEquals(new Set<String>{ BIRTHDAY, ANNIVERSARY }, result.get('Jan1'));
+        System.assertEquals(2, taskCount());
+    }
+
+    @isTest
+    static void queryDayBoundWidensOnlyAtClampPoints() {
+        // Ordinary days select a single day.
+        System.assertEquals(1, XVA_ScheduledBirthdateTask.maxQueryDay(Date.newInstance(2026, 12, 1)));
+        System.assertEquals(15, XVA_ScheduledBirthdateTask.maxQueryDay(Date.newInstance(2027, 6, 15)));
+        System.assertEquals(30, XVA_ScheduledBirthdateTask.maxQueryDay(Date.newInstance(2026, 12, 30)));
+        System.assertEquals(28, XVA_ScheduledBirthdateTask.maxQueryDay(Date.newInstance(2028, 1, 28)));
+        // Month-end clamping: Mar 29-31 -> Feb 28 (non-leap) / Feb 29 (leap); May 31 -> Apr 30.
+        System.assertEquals(31, XVA_ScheduledBirthdateTask.maxQueryDay(Date.newInstance(2027, 2, 28)));
+        System.assertEquals(31, XVA_ScheduledBirthdateTask.maxQueryDay(Date.newInstance(2028, 2, 29)));
+        System.assertEquals(31, XVA_ScheduledBirthdateTask.maxQueryDay(Date.newInstance(2027, 4, 30)));
+        // Feb 29 fallback in a non-leap year (Jan 28) and the leap-year equivalent (Jan 29).
+        System.assertEquals(31, XVA_ScheduledBirthdateTask.maxQueryDay(Date.newInstance(2027, 1, 28)));
+        System.assertEquals(31, XVA_ScheduledBirthdateTask.maxQueryDay(Date.newInstance(2028, 1, 29)));
+        System.assertEquals(31, XVA_ScheduledBirthdateTask.maxQueryDay(Date.newInstance(2026, 12, 31)));
+    }
+
+    @isTest
     static void schedulesAndRunsAsScheduledJob() {
-        Date runDate = Date.today();
-        Date eventDate = runDate.addMonths(1);
-        insert newContact('Scheduled', eventDate, eventDate);
-        XVA_ScheduledBirthdateTask.todayOverride = XVA_ScheduledBirthdateTask.reminderDate(eventDate, runDate);
+        insert newContact('Scheduled', Date.newInstance(1980, 1, 15), Date.newInstance(2015, 1, 15));
 
         Test.startTest();
-        String jobId = System.schedule('XVA birthday task test', '0 0 10 * * ?', new XVA_ScheduledBirthdateTask());
+        String jobId = System.schedule(
+            'XVA birthday task test',
+            '0 0 10 * * ?',
+            new XVA_ScheduledBirthdateTask(Date.newInstance(2026, 12, 15))
+        );
         Test.stopTest();
 
         System.assertEquals(1, [SELECT COUNT() FROM CronTrigger WHERE Id = :jobId]);
