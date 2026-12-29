@@ -43,7 +43,7 @@ public without sharing class PITPursuitRecount {
     if (pursuitIds.isEmpty()) {
       return;
     }
-    recountPursuits(pursuitIds, excludeIds);
+    publishIds.addAll(recountPursuits(pursuitIds, excludeIds));
     if (!publishIds.isEmpty()) {
       List<PIT_Pursuit_Recount__e> events = new List<PIT_Pursuit_Recount__e>();
       for (Id pid : publishIds) {
@@ -63,6 +63,14 @@ public without sharing class PITPursuitRecount {
 
   public class RecountException extends Exception {
   }
+
+  /** SOQL queries kept free for the note fetch, the update and its automation. */
+  @TestVisible
+  private static Integer queryReserve = 30;
+
+  /** Tests can't create archived Tasks; this runs the archived lookup anyway. */
+  @TestVisible
+  private static Boolean checkArchivedForAll = false;
 
   /** Null-safe, case-sensitive (Apex == on Strings ignores case). */
   @TestVisible
@@ -91,12 +99,19 @@ public without sharing class PITPursuitRecount {
    * - Touchpoints: COUNT(Id) grouped by pursuit, one query row per pursuit.
    * - Follow-Up Date and latest completed Task: child subqueries with LIMIT 1.
    *   Child subqueries skip archived Tasks, which is fine for open Tasks (only
-   *   closed Tasks are archived). Archived completed Tasks are read only for
-   *   pursuits whose winner could be archived (no unarchived completed Task
-   *   with a Due Date), using lean fields.
+   *   closed Tasks are archived).
+   * - Pursuits with archived completed Tasks: one LIMIT 1 ALL ROWS query each
+   *   for the latest archived Task, compared with the unarchived winner. When
+   *   the SOQL budget runs low, the remaining pursuits are left unchanged and
+   *   returned, so the caller recounts them in an after-commit event.
    * - Last Call Note: Description fetched only for each pursuit's winning Task.
+   *
+   * Returns the ids of pursuits deferred to the recount event.
    */
-  private static void recountPursuits(Set<Id> pursuitIds, Set<Id> excludeIds) {
+  private static Set<Id> recountPursuits(
+    Set<Id> pursuitIds,
+    Set<Id> excludeIds
+  ) {
     Map<Id, PIT_Pursuit__c> pursuits = new Map<Id, PIT_Pursuit__c>(
       [
         SELECT
@@ -111,7 +126,7 @@ public without sharing class PITPursuitRecount {
       ]
     );
     if (pursuits.isEmpty()) {
-      return;
+      return new Set<Id>();
     }
     Set<Id> ids = pursuits.keySet();
     Map<Id, Stats> stats = new Map<Id, Stats>();
@@ -186,29 +201,42 @@ public without sharing class PITPursuitRecount {
         stats.get(p.Id).add(p.Tasks[0]);
       }
     }
-    Set<Id> needArchived = new Set<Id>();
-    for (Id pid : withArchived) {
-      if (stats.get(pid).latestDated == null) {
-        needArchived.add(pid);
-      }
+    if (checkArchivedForAll) {
+      withArchived.addAll(ids);
     }
-    if (!needArchived.isEmpty()) {
-      for (Task t : [
+    // One bounded query per pursuit: a single ALL ROWS query can't limit rows
+    // per pursuit, and child subqueries skip archived Tasks.
+    Set<Id> deferred = new Set<Id>();
+    for (Id pid : withArchived) {
+      if (Limits.getQueries() >= Limits.getLimitQueries() - queryReserve) {
+        deferred.add(pid);
+        continue;
+      }
+      List<Task> latestArchived = [
         SELECT Id, WhatId, ActivityDate, CompletedDateTime, LastModifiedDate
         FROM Task
         WHERE
-          WhatId IN :needArchived
+          WhatId = :pid
           AND IsClosed = TRUE
           AND IsArchived = TRUE
           AND IsDeleted = FALSE
           AND Id NOT IN :excludeIds
+        ORDER BY
+          ActivityDate DESC NULLS LAST,
+          CompletedDateTime DESC NULLS LAST,
+          LastModifiedDate DESC
+        LIMIT 1
         ALL ROWS
-      ]) {
-        stats.get(t.WhatId).add(t);
+      ];
+      if (!latestArchived.isEmpty()) {
+        stats.get(pid).add(latestArchived[0]);
       }
     }
     Map<Id, Id> noteTaskByPursuit = new Map<Id, Id>();
     for (Id pid : ids) {
+      if (deferred.contains(pid)) {
+        continue;
+      }
       Task noteTask = stats.get(pid).noteTask();
       if (noteTask != null) {
         noteTaskByPursuit.put(pid, noteTask.Id);
@@ -223,6 +251,9 @@ public without sharing class PITPursuitRecount {
     }
     List<PIT_Pursuit__c> updates = new List<PIT_Pursuit__c>();
     for (PIT_Pursuit__c p : pursuits.values()) {
+      if (deferred.contains(p.Id)) {
+        continue;
+      }
       Stats s = stats.get(p.Id);
       Decimal touch = s.completed;
       Date lastActivity = s.latestDated == null
@@ -250,6 +281,7 @@ public without sharing class PITPursuitRecount {
     if (!updates.isEmpty()) {
       update updates;
     }
+    return deferred;
   }
 
   /** Totals and winning Tasks for one pursuit. */

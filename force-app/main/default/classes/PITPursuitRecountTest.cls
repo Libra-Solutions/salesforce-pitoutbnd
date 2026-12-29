@@ -331,6 +331,31 @@ private class PITPursuitRecountTest {
   }
 
   @IsTest
+  static void archivedLookupDefersToEventWhenQueryBudgetIsLow() {
+    System.runAs(runner()) {
+      Id pid = pursuit().Id;
+      Decimal before = pursuit().Touchpoints__c;
+      PITPursuitRecount.checkArchivedForAll = true;
+      PITPursuitRecount.queryReserve = Limits.getLimitQueries();
+      insert new List<Task>{
+        task(pid, true, Date.today().addDays(-2), 'first call'),
+        task(pid, true, Date.today().addDays(-1), 'second call')
+      };
+      System.assertEquals(
+        before,
+        pursuit().Touchpoints__c,
+        'no budget for the archived lookup, so the pursuit is left for the event'
+      );
+      PITPursuitRecount.queryReserve = 30;
+      Test.getEventBus().deliver();
+      PIT_Pursuit__c p = pursuit();
+      System.assertEquals(2, p.Touchpoints__c);
+      System.assertEquals(Date.today().addDays(-1), p.Last_Activity_Date__c);
+      System.assertEquals('second call', p.Last_Call_Note__c);
+    }
+  }
+
+  @IsTest
   static void deleteThroughFlowsRecounts() {
     System.runAs(runner()) {
       Id pid = pursuit().Id;
