@@ -151,6 +151,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>false</editable>
+        <field>PIT_Pursuit__c.Open_Account_Key__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>PIT_Pursuit__c.Pit_Score__c</field>
         <readable>true</readable>

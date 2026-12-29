@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Status_Required</fullName>
+    <active>true</active>
+    <description
+  >Status can't be blank, on any save (layout, API or load). A blank Status would skip the reopen logic and leave a stale Closed Date (DE-4708 review fix).</description>
+    <errorConditionFormula>ISBLANK(TEXT(Status__c))</errorConditionFormula>
+    <errorDisplayField>Status__c</errorDisplayField>
+    <errorMessage>Choose a Status.</errorMessage>
+</ValidationRule>

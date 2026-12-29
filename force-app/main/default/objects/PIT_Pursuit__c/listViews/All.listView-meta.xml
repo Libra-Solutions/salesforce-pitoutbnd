@@ -5,8 +5,9 @@
     <columns>Account__c</columns>
     <columns>Status__c</columns>
     <columns>Pit_Score__c</columns>
-    <columns>Campaign_Name__c</columns>
     <columns>Follow_Up_Date__c</columns>
+    <columns>Touchpoints__c</columns>
+    <columns>Campaign_Name__c</columns>
     <columns>OWNER.ALIAS</columns>
     <filterScope>Everything</filterScope>
     <label>All</label>
