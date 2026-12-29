@@ -3,7 +3,6 @@
     <fullName>PIT_Pursuit_Highlights</fullName>
     <fields>Name</fields>
     <fields>Account__c</fields>
-    <fields>Status__c</fields>
     <fields>Pit_Score__c</fields>
     <fields>Follow_Up_Date__c</fields>
     <fields>Touchpoints__c</fields>
