@@ -214,6 +214,123 @@ private class PITPursuitRecountTest {
   }
 
   @IsTest
+  static void caseOnlyCommentEditUpdatesNoteThroughFlow() {
+    System.runAs(runner()) {
+      Id pid = pursuit().Id;
+      Task t = task(pid, true, Date.today(), 'abc law');
+      insert t;
+      System.assert('abc law'.equals(pursuit().Last_Call_Note__c));
+      Test.startTest();
+      t.Description = 'ABC Law';
+      update t;
+      Test.stopTest();
+      String note = pursuit().Last_Call_Note__c;
+      System.assert(
+        'ABC Law'.equals(note),
+        'case-only edit reaches Last Call Note, got: ' + note
+      );
+    }
+  }
+
+  @IsTest
+  static void bulkBatchAcrossPursuitsWithHistoryStaysBounded() {
+    System.runAs(runner()) {
+      Id attorneyRt = [
+        SELECT RecordTypeId
+        FROM Account
+        WHERE Name = 'PIT Recount Test Firm'
+        LIMIT 1
+      ]
+      .RecordTypeId;
+      List<Account> accounts = new List<Account>();
+      for (Integer i = 0; i < 4; i++) {
+        accounts.add(
+          new Account(
+            Name = 'PIT Recount Bulk Firm ' + i,
+            RecordTypeId = attorneyRt
+          )
+        );
+      }
+      insert accounts;
+      List<PIT_Pursuit__c> extra = new List<PIT_Pursuit__c>();
+      for (Account a : accounts) {
+        extra.add(new PIT_Pursuit__c(Account__c = a.Id, Status__c = 'Research'));
+      }
+      insert extra;
+      List<Id> pids = new List<Id>{ pursuit().Id };
+      for (PIT_Pursuit__c p : extra) {
+        pids.add(p.Id);
+      }
+      Date today = Date.today();
+      List<Task> history = new List<Task>();
+      for (Id pid : pids) {
+        for (Integer i = 0; i < 30; i++) {
+          history.add(task(pid, true, today.addDays(-100 + i), 'old ' + i));
+        }
+      }
+      insert history;
+
+      List<Task> batch = new List<Task>();
+      for (Integer n = 0; n < pids.size(); n++) {
+        for (Integer j = 0; j < 20; j++) {
+          batch.add(
+            task(pids[n], true, today.addDays(-(j + 1)), 'call ' + n + '-' + j)
+          );
+          batch.add(task(pids[n], false, today.addDays(5 + j), null));
+        }
+      }
+      System.assertEquals(200, batch.size());
+      Test.startTest();
+      insert batch;
+      Test.stopTest();
+
+      Map<Id, PIT_Pursuit__c> results = new Map<Id, PIT_Pursuit__c>(
+        [
+          SELECT
+            Id,
+            Touchpoints__c,
+            Follow_Up_Date__c,
+            Last_Activity_Date__c,
+            Last_Call_Note__c
+          FROM PIT_Pursuit__c
+          WHERE Id IN :pids
+        ]
+      );
+      for (Integer n = 0; n < pids.size(); n++) {
+        PIT_Pursuit__c p = results.get(pids[n]);
+        System.assertEquals(50, p.Touchpoints__c);
+        System.assertEquals(today.addDays(-1), p.Last_Activity_Date__c);
+        System.assertEquals(today.addDays(5), p.Follow_Up_Date__c);
+        System.assertEquals('call ' + n + '-0', p.Last_Call_Note__c);
+      }
+
+      List<PITPursuitRecount.Request> reqs = new List<PITPursuitRecount.Request>();
+      for (Id pid : pids) {
+        reqs.add(req(pid, null, false));
+      }
+      Integer rowsBefore = Limits.getQueryRows();
+      PITPursuitRecount.recount(reqs);
+      Integer rowsUsed = Limits.getQueryRows() - rowsBefore;
+      System.assert(
+        rowsUsed <= 10 * pids.size(),
+        'recount reads a bounded number of rows per pursuit (not all ' +
+          (history.size() + batch.size()) +
+          ' Tasks), read ' +
+          rowsUsed
+      );
+    }
+  }
+
+  @IsTest
+  static void textChangedIsCaseSensitiveAndNullSafe() {
+    System.assert(PITPursuitRecount.textChanged('abc law', 'ABC Law'));
+    System.assert(PITPursuitRecount.textChanged(null, 'a'));
+    System.assert(PITPursuitRecount.textChanged('a', null));
+    System.assert(!PITPursuitRecount.textChanged(null, null));
+    System.assert(!PITPursuitRecount.textChanged('ABC Law', 'ABC Law'));
+  }
+
+  @IsTest
   static void deleteThroughFlowsRecounts() {
     System.runAs(runner()) {
       Id pid = pursuit().Id;

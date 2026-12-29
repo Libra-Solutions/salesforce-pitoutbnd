@@ -5,6 +5,8 @@
  * Called from the PIT Task Flows (after save, before delete) and the
  * PIT_Pursuit_Recount__e event Flow. Runs without sharing so every Task counts.
  * - Includes archived Tasks (ALL ROWS) and ignores deleted ones.
+ * - Reads a bounded number of Task rows per pursuit (see recountPursuits), so
+ *   bulk saves on pursuits with long Task histories stay within Apex limits.
  * - Locks each PIT Pursuit (FOR UPDATE) while recounting, so concurrent recounts
  *   on the same pursuit run one after another.
  * - Ignores parents that aren't PIT Pursuits; publishes the after-commit recount
@@ -47,8 +49,25 @@ public without sharing class PITPursuitRecount {
       for (Id pid : publishIds) {
         events.add(new PIT_Pursuit_Recount__e(Pursuit_Id__c = pid));
       }
-      EventBus.publish(events);
+      List<Database.SaveResult> results = EventBus.publish(events);
+      for (Database.SaveResult sr : results) {
+        if (!sr.isSuccess()) {
+          throw new RecountException(
+            'Could not queue the PIT Pursuit recount event: ' +
+            sr.getErrors()[0].getMessage()
+          );
+        }
+      }
     }
+  }
+
+  public class RecountException extends Exception {
+  }
+
+  /** Null-safe, case-sensitive (Apex == on Strings ignores case). */
+  @TestVisible
+  private static Boolean textChanged(String oldValue, String newValue) {
+    return oldValue == null ? newValue != null : !oldValue.equals(newValue);
   }
 
   @TestVisible
@@ -67,6 +86,16 @@ public without sharing class PITPursuitRecount {
       : null;
   }
 
+  /**
+   * Reads a bounded number of Task rows per pursuit (never every Task):
+   * - Touchpoints: COUNT(Id) grouped by pursuit, one query row per pursuit.
+   * - Follow-Up Date and latest completed Task: child subqueries with LIMIT 1.
+   *   Child subqueries skip archived Tasks, which is fine for open Tasks (only
+   *   closed Tasks are archived). Archived completed Tasks are read only for
+   *   pursuits whose winner could be archived (no unarchived completed Task
+   *   with a Due Date), using lean fields.
+   * - Last Call Note: Description fetched only for each pursuit's winning Task.
+   */
   private static void recountPursuits(Set<Id> pursuitIds, Set<Id> excludeIds) {
     Map<Id, PIT_Pursuit__c> pursuits = new Map<Id, PIT_Pursuit__c>(
       [
@@ -84,27 +113,113 @@ public without sharing class PITPursuitRecount {
     if (pursuits.isEmpty()) {
       return;
     }
+    Set<Id> ids = pursuits.keySet();
     Map<Id, Stats> stats = new Map<Id, Stats>();
-    for (Id pid : pursuits.keySet()) {
+    for (Id pid : ids) {
       stats.put(pid, new Stats());
     }
-    for (Task t : [
-      SELECT
-        Id,
-        WhatId,
-        IsClosed,
-        ActivityDate,
-        CompletedDateTime,
-        LastModifiedDate,
-        Description
+    for (AggregateResult ar : [
+      SELECT WhatId pid, COUNT(Id) n
       FROM Task
       WHERE
-        WhatId IN :pursuits.keySet()
+        WhatId IN :ids
+        AND IsClosed = TRUE
         AND IsDeleted = FALSE
         AND Id NOT IN :excludeIds
+      GROUP BY WhatId
       ALL ROWS
     ]) {
-      stats.get(t.WhatId).add(t);
+      stats.get((Id) ar.get('pid')).completed = (Integer) ar.get('n');
+    }
+    Set<Id> withArchived = new Set<Id>();
+    for (AggregateResult ar : [
+      SELECT WhatId pid, COUNT(Id) n
+      FROM Task
+      WHERE
+        WhatId IN :ids
+        AND IsClosed = TRUE
+        AND IsArchived = TRUE
+        AND IsDeleted = FALSE
+        AND Id NOT IN :excludeIds
+      GROUP BY WhatId
+      ALL ROWS
+    ]) {
+      withArchived.add((Id) ar.get('pid'));
+    }
+    for (PIT_Pursuit__c p : [
+      SELECT
+        Id,
+        (
+          SELECT ActivityDate
+          FROM Tasks
+          WHERE
+            IsClosed = FALSE
+            AND ActivityDate != NULL
+            AND Id NOT IN :excludeIds
+          ORDER BY ActivityDate ASC
+          LIMIT 1
+        )
+      FROM PIT_Pursuit__c
+      WHERE Id IN :ids
+    ]) {
+      if (!p.Tasks.isEmpty()) {
+        stats.get(p.Id).nextOpen = p.Tasks[0].ActivityDate;
+      }
+    }
+    for (PIT_Pursuit__c p : [
+      SELECT
+        Id,
+        (
+          SELECT Id, ActivityDate, CompletedDateTime, LastModifiedDate
+          FROM Tasks
+          WHERE IsClosed = TRUE AND Id NOT IN :excludeIds
+          ORDER BY
+            ActivityDate DESC NULLS LAST,
+            CompletedDateTime DESC NULLS LAST,
+            LastModifiedDate DESC
+          LIMIT 1
+        )
+      FROM PIT_Pursuit__c
+      WHERE Id IN :ids
+    ]) {
+      if (!p.Tasks.isEmpty()) {
+        stats.get(p.Id).add(p.Tasks[0]);
+      }
+    }
+    Set<Id> needArchived = new Set<Id>();
+    for (Id pid : withArchived) {
+      if (stats.get(pid).latestDated == null) {
+        needArchived.add(pid);
+      }
+    }
+    if (!needArchived.isEmpty()) {
+      for (Task t : [
+        SELECT Id, WhatId, ActivityDate, CompletedDateTime, LastModifiedDate
+        FROM Task
+        WHERE
+          WhatId IN :needArchived
+          AND IsClosed = TRUE
+          AND IsArchived = TRUE
+          AND IsDeleted = FALSE
+          AND Id NOT IN :excludeIds
+        ALL ROWS
+      ]) {
+        stats.get(t.WhatId).add(t);
+      }
+    }
+    Map<Id, Id> noteTaskByPursuit = new Map<Id, Id>();
+    for (Id pid : ids) {
+      Task noteTask = stats.get(pid).noteTask();
+      if (noteTask != null) {
+        noteTaskByPursuit.put(pid, noteTask.Id);
+      }
+    }
+    Map<Id, Task> notes = new Map<Id, Task>();
+    if (!noteTaskByPursuit.isEmpty()) {
+      List<Id> noteTaskIds = noteTaskByPursuit.values();
+      notes = new Map<Id, Task>(
+        [SELECT Id, Description FROM Task WHERE Id IN :noteTaskIds ALL ROWS]
+      );
     }
     List<PIT_Pursuit__c> updates = new List<PIT_Pursuit__c>();
     for (PIT_Pursuit__c p : pursuits.values()) {
@@ -113,13 +228,13 @@ public without sharing class PITPursuitRecount {
       Date lastActivity = s.latestDated == null
         ? null
         : s.latestDated.ActivityDate;
-      Task noteTask = s.latestDated != null ? s.latestDated : s.latestUndated;
+      Task noteTask = notes.get(noteTaskByPursuit.get(p.Id));
       String note = noteTask == null ? null : noteTask.Description;
       if (
         p.Touchpoints__c != touch ||
         p.Follow_Up_Date__c != s.nextOpen ||
         p.Last_Activity_Date__c != lastActivity ||
-        p.Last_Call_Note__c != note
+        textChanged(p.Last_Call_Note__c, note)
       ) {
         updates.add(
           new PIT_Pursuit__c(
@@ -137,25 +252,19 @@ public without sharing class PITPursuitRecount {
     }
   }
 
-  /** Running totals for one pursuit. */
+  /** Totals and winning Tasks for one pursuit. */
   private class Stats {
     Integer completed = 0;
     Date nextOpen;
     Task latestDated; // completed, latest Due Date, then latest completion
     Task latestUndated; // completed, no Due Date, latest completion
 
+    Task noteTask() {
+      return latestDated != null ? latestDated : latestUndated;
+    }
+
+    /** Offers a completed Task as the latest dated or undated winner. */
     void add(Task t) {
-      if (!t.IsClosed) {
-        if (
-          t.ActivityDate != null &&
-          (nextOpen == null ||
-          t.ActivityDate < nextOpen)
-        ) {
-          nextOpen = t.ActivityDate;
-        }
-        return;
-      }
-      completed++;
       if (t.ActivityDate != null) {
         if (
           latestDated == null ||
