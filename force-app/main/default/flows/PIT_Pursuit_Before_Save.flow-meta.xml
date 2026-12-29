@@ -6,7 +6,7 @@
         <description
     >Copy the Account name into Firm Name so global search finds the pursuit by firm (DE-4784 follow-up).</description>
         <name>Set_Firm_Name</name>
-        <label>Set Firm Name</label>
+        <label>Set Firm Name and Open Account Key</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <assignmentItems>
@@ -14,6 +14,13 @@
             <operator>Assign</operator>
             <value>
                 <elementReference>$Record.Account__r.Name</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.Open_Account_Key__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>f_OpenAccountKey</elementReference>
             </value>
         </assignmentItems>
         <connector>
@@ -354,6 +361,14 @@
         <dataType>Boolean</dataType>
         <expression
     >OR(ISPICKVAL({!$Record.Status__c}, "Research"), ISPICKVAL({!$Record.Status__c}, "Outreach"), ISPICKVAL({!$Record.Status__c}, "Nurture"))</expression>
+    </formulas>
+    <formulas>
+        <description
+    >Account Id while open, blank when closed; fills the unique Open Account Key.</description>
+        <name>f_OpenAccountKey</name>
+        <dataType>String</dataType>
+        <expression
+    >IF({!f_IsOpen}, CASESAFEID({!$Record.Account__c}), "")</expression>
     </formulas>
     <formulas>
         <description
