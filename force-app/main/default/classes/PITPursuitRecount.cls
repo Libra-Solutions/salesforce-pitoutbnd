@@ -118,8 +118,7 @@ public without sharing class PITPursuitRecount {
           Id,
           Touchpoints__c,
           Follow_Up_Date__c,
-          Last_Activity_Date__c,
-          Last_Call_Note__c
+          Last_Activity_Date__c
         FROM PIT_Pursuit__c
         WHERE Id IN :pursuitIds
         FOR UPDATE
@@ -191,7 +190,8 @@ public without sharing class PITPursuitRecount {
           ORDER BY
             ActivityDate DESC NULLS LAST,
             CompletedDateTime DESC NULLS LAST,
-            LastModifiedDate DESC
+            LastModifiedDate DESC,
+            Id DESC
           LIMIT 1
         )
       FROM PIT_Pursuit__c
@@ -224,7 +224,8 @@ public without sharing class PITPursuitRecount {
         ORDER BY
           ActivityDate DESC NULLS LAST,
           CompletedDateTime DESC NULLS LAST,
-          LastModifiedDate DESC
+          LastModifiedDate DESC,
+          Id DESC
         LIMIT 1
         ALL ROWS
       ];
@@ -232,11 +233,51 @@ public without sharing class PITPursuitRecount {
         stats.get(pid).add(latestArchived[0]);
       }
     }
-    Map<Id, Id> noteTaskByPursuit = new Map<Id, Id>();
+    List<Id> ready = new List<Id>();
     for (Id pid : ids) {
-      if (deferred.contains(pid)) {
-        continue;
+      if (!deferred.contains(pid)) {
+        ready.add(pid);
       }
+    }
+    for (Integer start = 0; start < ready.size(); start += NOTE_CHUNK) {
+      if (Limits.getQueries() >= Limits.getLimitQueries() - queryReserve) {
+        for (Integer i = start; i < ready.size(); i++) {
+          deferred.add(ready[i]);
+        }
+        break;
+      }
+      List<Id> chunk = new List<Id>();
+      for (
+        Integer i = start;
+        i < Math.min(start + NOTE_CHUNK, ready.size());
+        i++
+      ) {
+        chunk.add(ready[i]);
+      }
+      saveChunk(chunk, pursuits, stats);
+    }
+    return deferred;
+  }
+
+  /** Pursuits whose notes are held in memory at once (old + new note each). */
+  private static final Integer NOTE_CHUNK = 20;
+
+  /** Highest heap size seen while a chunk's notes were held (for tests). */
+  @TestVisible
+  private static Integer peakNoteHeap = 0;
+
+  /**
+   * Reads the old Last Call Notes and winning Task Comments for one chunk of
+   * pursuits and saves the chunk, so at most NOTE_CHUNK pairs of long notes
+   * are in memory at a time.
+   */
+  private static void saveChunk(
+    List<Id> chunk,
+    Map<Id, PIT_Pursuit__c> pursuits,
+    Map<Id, Stats> stats
+  ) {
+    Map<Id, Id> noteTaskByPursuit = new Map<Id, Id>();
+    for (Id pid : chunk) {
       Task noteTask = stats.get(pid).noteTask();
       if (noteTask != null) {
         noteTaskByPursuit.put(pid, noteTask.Id);
@@ -249,27 +290,28 @@ public without sharing class PITPursuitRecount {
         [SELECT Id, Description FROM Task WHERE Id IN :noteTaskIds ALL ROWS]
       );
     }
+    Map<Id, PIT_Pursuit__c> oldNotes = new Map<Id, PIT_Pursuit__c>(
+      [SELECT Id, Last_Call_Note__c FROM PIT_Pursuit__c WHERE Id IN :chunk]
+    );
     List<PIT_Pursuit__c> updates = new List<PIT_Pursuit__c>();
-    for (PIT_Pursuit__c p : pursuits.values()) {
-      if (deferred.contains(p.Id)) {
-        continue;
-      }
-      Stats s = stats.get(p.Id);
+    for (Id pid : chunk) {
+      PIT_Pursuit__c p = pursuits.get(pid);
+      Stats s = stats.get(pid);
       Decimal touch = s.completed;
       Date lastActivity = s.latestDated == null
         ? null
         : s.latestDated.ActivityDate;
-      Task noteTask = notes.get(noteTaskByPursuit.get(p.Id));
+      Task noteTask = notes.get(noteTaskByPursuit.get(pid));
       String note = noteTask == null ? null : noteTask.Description;
       if (
         p.Touchpoints__c != touch ||
         p.Follow_Up_Date__c != s.nextOpen ||
         p.Last_Activity_Date__c != lastActivity ||
-        textChanged(p.Last_Call_Note__c, note)
+        textChanged(oldNotes.get(pid).Last_Call_Note__c, note)
       ) {
         updates.add(
           new PIT_Pursuit__c(
-            Id = p.Id,
+            Id = pid,
             Touchpoints__c = touch,
             Follow_Up_Date__c = s.nextOpen,
             Last_Activity_Date__c = lastActivity,
@@ -278,10 +320,10 @@ public without sharing class PITPursuitRecount {
         );
       }
     }
+    peakNoteHeap = Math.max(peakNoteHeap, Limits.getHeapSize());
     if (!updates.isEmpty()) {
       update updates;
     }
-    return deferred;
   }
 
   /** Totals and winning Tasks for one pursuit. */
@@ -298,26 +340,34 @@ public without sharing class PITPursuitRecount {
     /** Offers a completed Task as the latest dated or undated winner. */
     void add(Task t) {
       if (t.ActivityDate != null) {
-        if (
-          latestDated == null ||
-          t.ActivityDate > latestDated.ActivityDate ||
-          (t.ActivityDate == latestDated.ActivityDate &&
-          completedAt(t) > completedAt(latestDated))
-        ) {
+        if (latestDated == null || isLater(t, latestDated)) {
           latestDated = t;
         }
-      } else if (
-        latestUndated == null ||
-        completedAt(t) > completedAt(latestUndated)
-      ) {
+      } else if (latestUndated == null || isLater(t, latestUndated)) {
         latestUndated = t;
       }
     }
+  }
 
-    Datetime completedAt(Task t) {
-      return t.CompletedDateTime != null
-        ? t.CompletedDateTime
-        : t.LastModifiedDate;
+  /**
+   * Same order as the Task queries: latest Due Date, then latest
+   * CompletedDateTime (blank last), then LastModifiedDate, then Id, so ties
+   * always pick the same Task.
+   */
+  @TestVisible
+  private static Boolean isLater(Task a, Task b) {
+    if (a.ActivityDate != b.ActivityDate) {
+      return b.ActivityDate == null ||
+        (a.ActivityDate != null && a.ActivityDate > b.ActivityDate);
     }
+    if (a.CompletedDateTime != b.CompletedDateTime) {
+      return b.CompletedDateTime == null ||
+        (a.CompletedDateTime != null &&
+        a.CompletedDateTime > b.CompletedDateTime);
+    }
+    if (a.LastModifiedDate != b.LastModifiedDate) {
+      return a.LastModifiedDate > b.LastModifiedDate;
+    }
+    return String.valueOf(a.Id) > String.valueOf(b.Id);
   }
 }

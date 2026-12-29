@@ -63,6 +63,8 @@ private class PITPursuitRecountTest {
         Last_Activity_Date__c,
         Last_Call_Note__c
       FROM PIT_Pursuit__c
+      WHERE Account__r.Name = 'PIT Recount Test Firm'
+      ORDER BY CreatedDate, Id
       LIMIT 1
     ];
   }
@@ -319,6 +321,105 @@ private class PITPursuitRecountTest {
           rowsUsed
       );
     }
+  }
+
+  @IsTest
+  static void longNotesAcrossManyPursuitsStayWithinHeap() {
+    // 120 pursuits x (old + new) 32,000-character notes is ~7.7 MB, over the
+    // 6 MB synchronous heap if every note is held at once.
+    Integer pursuitCount = 120;
+    Integer noteLength = 32000;
+    System.runAs(runner()) {
+      Id attorneyRt = [
+        SELECT RecordTypeId
+        FROM Account
+        WHERE Name = 'PIT Recount Test Firm'
+        LIMIT 1
+      ]
+      .RecordTypeId;
+      List<Account> accounts = new List<Account>();
+      for (Integer i = 0; i < pursuitCount; i++) {
+        accounts.add(
+          new Account(Name = 'PIT Recount Note Firm ' + i, RecordTypeId = attorneyRt)
+        );
+      }
+      insert accounts;
+      List<PIT_Pursuit__c> ps = new List<PIT_Pursuit__c>();
+      for (Account a : accounts) {
+        ps.add(new PIT_Pursuit__c(Account__c = a.Id, Status__c = 'Research'));
+      }
+      accounts = null;
+      insert ps;
+      List<Id> pids = new List<Id>();
+      for (PIT_Pursuit__c p : ps) {
+        pids.add(p.Id);
+      }
+      ps = null;
+      Date today = Date.today();
+      String filler = 'n'.repeat(noteLength - 5);
+      String stale = 's'.repeat(noteLength);
+      for (Integer start = 0; start < pursuitCount; start += 20) {
+        List<Task> chunk = new List<Task>();
+        List<PIT_Pursuit__c> staleNotes = new List<PIT_Pursuit__c>();
+        for (Integer i = start; i < start + 20; i++) {
+          chunk.add(
+            task(pids[i], true, today, String.valueOf(i).leftPad(5, '0') + filler)
+          );
+          staleNotes.add(new PIT_Pursuit__c(Id = pids[i], Last_Call_Note__c = stale));
+        }
+        insert chunk;
+        update staleNotes;
+      }
+      stale = null;
+      filler = null;
+
+      List<PITPursuitRecount.Request> reqs = new List<PITPursuitRecount.Request>();
+      for (Id pid : pids) {
+        reqs.add(req(pid, null, false));
+      }
+      Test.startTest();
+      PITPursuitRecount.recount(reqs);
+      Integer peak = PITPursuitRecount.peakNoteHeap;
+      Test.stopTest();
+
+      System.assert(
+        peak < Limits.getLimitHeapSize() / 2,
+        'note chunks keep heap well under the limit, peak ' + peak
+      );
+      for (Integer i : new List<Integer>{ 0, 59, pursuitCount - 1 }) {
+        String note = [
+          SELECT Last_Call_Note__c
+          FROM PIT_Pursuit__c
+          WHERE Id = :pids[i]
+        ]
+        .Last_Call_Note__c;
+        System.assertEquals(noteLength, note.length());
+        System.assert(note.startsWith(String.valueOf(i).leftPad(5, '0') + 'n'));
+      }
+    }
+  }
+
+  static Task fakeTask(String id, Datetime done) {
+    Map<String, Object> f = new Map<String, Object>{
+      'Id' => id,
+      'ActivityDate' => Date.today()
+    };
+    if (done != null) {
+      f.put('CompletedDateTime', done);
+    }
+    return (Task) JSON.deserialize(JSON.serialize(f), Task.class);
+  }
+
+  @IsTest
+  static void tiesPickTheSameTaskRegardlessOfOrder() {
+    Datetime done = Datetime.now();
+    Task a = fakeTask('00T000000000001AAA', done);
+    Task b = fakeTask('00T000000000002AAA', done);
+    System.assert(PITPursuitRecount.isLater(b, a));
+    System.assert(!PITPursuitRecount.isLater(a, b));
+    Task blankDone = fakeTask('00T000000000003AAA', null);
+    System.assert(PITPursuitRecount.isLater(a, blankDone));
+    System.assert(!PITPursuitRecount.isLater(blankDone, a));
   }
 
   @IsTest
