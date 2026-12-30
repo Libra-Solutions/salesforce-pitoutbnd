@@ -64,7 +64,7 @@ public without sharing class PITPursuitRecount {
   public class RecountException extends Exception {
   }
 
-  /** SOQL queries kept free for the note fetch, the update and its automation. */
+  /** SOQL queries kept free for automation on the pursuit updates. */
   @TestVisible
   private static Integer queryReserve = 30;
 
@@ -204,59 +204,65 @@ public without sharing class PITPursuitRecount {
     if (checkArchivedForAll) {
       withArchived.addAll(ids);
     }
-    // One bounded query per pursuit: a single ALL ROWS query can't limit rows
-    // per pursuit, and child subqueries skip archived Tasks.
+    // Each chunk does its archived lookups (one bounded query per pursuit: a
+    // single ALL ROWS query can't limit rows per pursuit, and child subqueries
+    // skip archived Tasks) and is saved before the next starts. A chunk runs
+    // only if its lookups and save fit the budget, so every looked-up pursuit
+    // is saved and a fresh transaction always saves at least one chunk.
+    List<Id> all = new List<Id>(ids);
     Set<Id> deferred = new Set<Id>();
-    for (Id pid : withArchived) {
-      if (Limits.getQueries() >= Limits.getLimitQueries() - queryReserve) {
-        deferred.add(pid);
-        continue;
+    for (Integer start = 0; start < all.size(); start += NOTE_CHUNK) {
+      List<Id> chunk = new List<Id>();
+      Integer needed = 2;
+      for (
+        Integer i = start;
+        i < Math.min(start + NOTE_CHUNK, all.size());
+        i++
+      ) {
+        chunk.add(all[i]);
+        if (withArchived.contains(all[i])) {
+          needed++;
+        }
       }
-      List<Task> latestArchived = [
-        SELECT Id, WhatId, ActivityDate, CompletedDateTime, LastModifiedDate
-        FROM Task
-        WHERE
-          WhatId = :pid
-          AND IsClosed = TRUE
-          AND IsArchived = TRUE
-          AND IsDeleted = FALSE
-          AND Id NOT IN :excludeIds
-        ORDER BY
-          ActivityDate DESC NULLS LAST,
-          CompletedDateTime DESC NULLS LAST,
-          LastModifiedDate DESC,
-          Id DESC
-        LIMIT 1
-        ALL ROWS
-      ];
-      if (!latestArchived.isEmpty()) {
-        stats.get(pid).add(latestArchived[0]);
-      }
-    }
-    List<Id> ready = new List<Id>();
-    for (Id pid : ids) {
-      if (!deferred.contains(pid)) {
-        ready.add(pid);
-      }
-    }
-    for (Integer start = 0; start < ready.size(); start += NOTE_CHUNK) {
-      if (Limits.getQueries() >= Limits.getLimitQueries() - queryReserve) {
-        for (Integer i = start; i < ready.size(); i++) {
-          deferred.add(ready[i]);
+      if (
+        Limits.getQueries() + needed > Limits.getLimitQueries() - queryReserve
+      ) {
+        for (Integer i = start; i < all.size(); i++) {
+          deferred.add(all[i]);
         }
         break;
       }
-      List<Id> chunk = new List<Id>();
-      for (
-        Integer i = start;
-        i < Math.min(start + NOTE_CHUNK, ready.size());
-        i++
-      ) {
-        chunk.add(ready[i]);
+      for (Id pid : chunk) {
+        if (withArchived.contains(pid)) {
+          addLatestArchived(pid, excludeIds, stats.get(pid));
+        }
       }
       saveChunk(chunk, pursuits, stats);
     }
     return deferred;
+  }
+
+  private static void addLatestArchived(Id pid, Set<Id> excludeIds, Stats s) {
+    List<Task> latestArchived = [
+      SELECT Id, WhatId, ActivityDate, CompletedDateTime, LastModifiedDate
+      FROM Task
+      WHERE
+        WhatId = :pid
+        AND IsClosed = TRUE
+        AND IsArchived = TRUE
+        AND IsDeleted = FALSE
+        AND Id NOT IN :excludeIds
+      ORDER BY
+        ActivityDate DESC NULLS LAST,
+        CompletedDateTime DESC NULLS LAST,
+        LastModifiedDate DESC,
+        Id DESC
+      LIMIT 1
+      ALL ROWS
+    ];
+    if (!latestArchived.isEmpty()) {
+      s.add(latestArchived[0]);
+    }
   }
 
   /** Pursuits whose notes are held in memory at once (old + new note each). */
