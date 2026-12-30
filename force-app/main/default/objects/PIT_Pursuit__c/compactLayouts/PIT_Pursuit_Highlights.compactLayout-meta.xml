@@ -3,10 +3,10 @@
     <fullName>PIT_Pursuit_Highlights</fullName>
     <fields>Name</fields>
     <fields>Account__c</fields>
-    <fields>Pit_Score__c</fields>
+    <fields>OwnerId</fields>
     <fields>Follow_Up_Date__c</fields>
     <fields>Touchpoints__c</fields>
+    <fields>Pit_Score__c</fields>
     <fields>Analytics_Priority__c</fields>
-    <fields>OwnerId</fields>
     <label>PIT Pursuit Highlights</label>
 </CompactLayout>
